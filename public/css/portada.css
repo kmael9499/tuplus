@@ -1,5 +1,6 @@
 /* Portada: vistas nuevas del portátil (hero) y galería de las cinco soluciones. */
 
+
 /* ---------- Hero: cinco vistas que giran solas ---------- */
 .ux-sculpture,.ux-sculpture i{transition:transform .6s cubic-bezier(.2,.65,.3,1),width .6s cubic-bezier(.2,.65,.3,1),height .6s cubic-bezier(.2,.65,.3,1),top .6s cubic-bezier(.2,.65,.3,1),left .6s cubic-bezier(.2,.65,.3,1),border-radius .6s ease}
 /* Automatización: tres interruptores que se encienden en cadena. */
@@ -181,3 +182,38 @@ html[data-theme="dark"] .sv-count b{color:var(--ink)}
   .ux-scene{height:540px}
   .ux-depth{inset:92px 22px 58px}
 }
+
+/* Imagen de la vista del teléfono. */
+.ux-phone-image{display:none}
+.ux-scene[data-demo="automatizacion"] .ux-screen{height:100%;min-height:0}
+.ux-scene[data-demo="automatizacion"] .ux-screen-content{min-height:0;padding:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.ux-scene[data-demo="automatizacion"] .ux-screen-content > :not(.ux-phone-image){display:none}
+.ux-scene[data-demo="automatizacion"] .ux-phone-image{display:block;width:100%;height:auto;max-width:none;flex:none}
+
+/* Imagen de la vista de tablet. */
+.ux-tablet-image{display:none}
+.ux-scene[data-demo="datos"] .ux-screen{height:100%;min-height:0}
+.ux-scene[data-demo="datos"] .ux-screen-content{position:relative;flex:1 1 0;min-height:0;width:100%;padding:0;overflow:hidden;border-radius:14px}
+.ux-scene[data-demo="datos"] .ux-screen-content > :not(.ux-tablet-image){display:none}
+.ux-scene[data-demo="datos"] .ux-tablet-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:cover;object-position:12% center}
+
+/* Imagen de la vista de tienda. */
+.ux-shop-image{display:none}
+.ux-scene[data-demo="tienda"] .ux-screen{height:100%;min-height:0}
+.ux-scene[data-demo="tienda"] .ux-screen-content{position:relative;flex:1 1 0;min-height:0;width:100%;padding:0;overflow:hidden;border-radius:5px}
+.ux-scene[data-demo="tienda"] .ux-screen-content > :not(.ux-shop-image){display:none}
+.ux-scene[data-demo="tienda"] .ux-shop-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:cover;object-position:right center}
+
+/* Imagen de la vista de sistema de gestión. */
+.ux-system-image{display:none}
+.ux-scene[data-demo="sistema"] .ux-screen{height:100%;min-height:0}
+.ux-scene[data-demo="sistema"] .ux-screen-content{position:relative;flex:1 1 0;min-height:0;width:100%;padding:0;overflow:hidden;border-radius:5px}
+.ux-scene[data-demo="sistema"] .ux-screen-content > :not(.ux-system-image){display:none}
+.ux-scene[data-demo="sistema"] .ux-system-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:cover;object-position:8% center}
+
+/* Imagen de la vista de diseño web. */
+.ux-web-image{display:none}
+.ux-scene[data-demo="web"] .ux-screen{height:100%;min-height:0}
+.ux-scene[data-demo="web"] .ux-screen-content{position:relative;flex:1 1 0;min-height:0;width:100%;padding:0;overflow:hidden;border-radius:5px}
+.ux-scene[data-demo="web"] .ux-screen-content > :not(.ux-web-image){display:none}
+.ux-scene[data-demo="web"] .ux-web-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:cover;object-position:center top}

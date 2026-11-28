@@ -835,7 +835,12 @@
     "contact.conversation.10": "We implement it and train you.",
     "contact.conversation.11": "We provide ongoing support.",
     "contact.conversation.12": "That sounds excellent. I like your service and professionalism. It is clear you really care about understanding what I need. I definitely want to work with you.",
-    "contact.conversation.13": "Thank you very much for trusting TUPLUS! 💙 We will be delighted to accompany you on this journey toward digital transformation."
+    "contact.conversation.13": "Thank you very much for trusting TUPLUS! 💙 We will be delighted to accompany you on this journey toward digital transformation.",
+    "Vista de la aplicación Adisgea con un saludo, opciones de bienestar y una ilustración de una pausa": "Adisgea app view with a greeting, wellness options and an illustration of a moment of rest",
+    "Vista de una tienda de autos con un vehículo y opciones de búsqueda": "View of a car dealership with a vehicle and search options",
+    "Página de Adisgea con tarjetas de talleres y el panel de ALMA": "Adisgea page with workshop cards and the ALMA panel",
+    "Página de Astrubal Abogados con un martillo judicial y presentación de servicios legales": "Astrubal Abogados page with a judge’s gavel and a presentation of legal services",
+    "Catálogo de una tienda de tecnología con filtros y tarjetas de productos": "Technology store catalog with filters and product cards"
   },
   "zh": {
     "Conocer la red": "了解合作网络",
@@ -1657,7 +1662,12 @@
     "contact.conversation.10": "实施并为您提供培训。",
     "contact.conversation.11": "提供持续支持。",
     "contact.conversation.12": "听起来非常好。我喜欢你们的服务和专业精神。看得出来你们真的关心并理解我的需求。我一定要和你们合作。",
-    "contact.conversation.13": "非常感谢您信任 TUPLUS！💙 我们很高兴陪伴您踏上数字化转型之路。"
+    "contact.conversation.13": "非常感谢您信任 TUPLUS！💙 我们很高兴陪伴您踏上数字化转型之路。",
+    "Vista de la aplicación Adisgea con un saludo, opciones de bienestar y una ilustración de una pausa": "Adisgea 应用界面，包含问候语、身心健康选项和休息插画",
+    "Vista de una tienda de autos con un vehículo y opciones de búsqueda": "汽车商店页面，展示一辆汽车和搜索选项",
+    "Página de Adisgea con tarjetas de talleres y el panel de ALMA": "Adisgea 页面，展示工作坊卡片和 ALMA 面板",
+    "Página de Astrubal Abogados con un martillo judicial y presentación de servicios legales": "Astrubal 律师事务所页面，展示法槌和法律服务介绍",
+    "Catálogo de una tienda de tecnología con filtros y tarjetas de productos": "科技产品商店目录，包含筛选选项和商品卡片"
   },
   "ru": {
     "Conocer la red": "Узнать о сети",
@@ -2462,7 +2472,12 @@
     "contact.conversation.10": "Внедряем и обучаем вас.",
     "contact.conversation.11": "Обеспечиваем постоянную поддержку.",
     "contact.conversation.12": "Звучит отлично. Мне нравится ваше внимание и профессионализм. Видно, что вы действительно стремитесь понять мои потребности. Я определённо хочу работать с вами.",
-    "contact.conversation.13": "Большое спасибо за доверие к TUPLUS! 💙 Мы будем рады сопровождать вас на пути к цифровой трансформации."
+    "contact.conversation.13": "Большое спасибо за доверие к TUPLUS! 💙 Мы будем рады сопровождать вас на пути к цифровой трансформации.",
+    "Vista de la aplicación Adisgea con un saludo, opciones de bienestar y una ilustración de una pausa": "Экран приложения Adisgea с приветствием, вариантами самочувствия и иллюстрацией отдыха",
+    "Vista de una tienda de autos con un vehículo y opciones de búsqueda": "Страница автосалона с автомобилем и параметрами поиска",
+    "Página de Adisgea con tarjetas de talleres y el panel de ALMA": "Страница Adisgea с карточками мастер-классов и панелью ALMA",
+    "Página de Astrubal Abogados con un martillo judicial y presentación de servicios legales": "Страница юридической фирмы Astrubal с судейским молотком и описанием юридических услуг",
+    "Catálogo de una tienda de tecnología con filtros y tarjetas de productos": "Каталог магазина техники с фильтрами и карточками товаров"
   },
   "pt": {
     "Conocer la red": "Conhecer a rede",
@@ -3267,7 +3282,12 @@
     "contact.conversation.10": "Implementamos e capacitamos você.",
     "contact.conversation.11": "Oferecemos suporte contínuo.",
     "contact.conversation.12": "Parece excelente. Gosto do atendimento e do profissionalismo de vocês. Dá para perceber que realmente se preocupam em entender o que preciso. Definitivamente quero trabalhar com vocês.",
-    "contact.conversation.13": "Muito obrigado por confiar na TUPLUS! 💙 Será um prazer acompanhar você nessa jornada rumo à transformação digital."
+    "contact.conversation.13": "Muito obrigado por confiar na TUPLUS! 💙 Será um prazer acompanhar você nessa jornada rumo à transformação digital.",
+    "Vista de la aplicación Adisgea con un saludo, opciones de bienestar y una ilustración de una pausa": "Tela do aplicativo Adisgea com saudação, opções de bem-estar e ilustração de uma pausa",
+    "Vista de una tienda de autos con un vehículo y opciones de búsqueda": "Tela de uma loja de carros com um veículo e opções de busca",
+    "Página de Adisgea con tarjetas de talleres y el panel de ALMA": "Página da Adisgea com cartões de oficinas e o painel da ALMA",
+    "Página de Astrubal Abogados con un martillo judicial y presentación de servicios legales": "Página da Astrubal Advogados com um martelo judicial e apresentação de serviços jurídicos",
+    "Catálogo de una tienda de tecnología con filtros y tarjetas de productos": "Catálogo de uma loja de tecnologia com filtros e cartões de produtos"
   },
   "fr": {
     "Conocer la red": "Découvrir le réseau",
@@ -4072,7 +4092,12 @@
     "contact.conversation.10": "Nous déployons la solution et vous formons.",
     "contact.conversation.11": "Nous assurons un soutien continu.",
     "contact.conversation.12": "Cela me semble excellent. J’apprécie votre accueil et votre professionnalisme. On voit que vous cherchez vraiment à comprendre mes besoins. Je veux vraiment travailler avec vous.",
-    "contact.conversation.13": "Merci beaucoup de faire confiance à TUPLUS ! 💙 Nous serons ravis de vous accompagner sur le chemin de la transformation numérique."
+    "contact.conversation.13": "Merci beaucoup de faire confiance à TUPLUS ! 💙 Nous serons ravis de vous accompagner sur le chemin de la transformation numérique.",
+    "Vista de la aplicación Adisgea con un saludo, opciones de bienestar y una ilustración de una pausa": "Écran de l’application Adisgea avec un message de bienvenue, des options de bien-être et une illustration de pause",
+    "Vista de una tienda de autos con un vehículo y opciones de búsqueda": "Vue d’une boutique automobile avec un véhicule et des options de recherche",
+    "Página de Adisgea con tarjetas de talleres y el panel de ALMA": "Page Adisgea avec des cartes d’ateliers et le panneau ALMA",
+    "Página de Astrubal Abogados con un martillo judicial y presentación de servicios legales": "Page du cabinet Astrubal avec un marteau de juge et une présentation des services juridiques",
+    "Catálogo de una tienda de tecnología con filtros y tarjetas de productos": "Catalogue d’une boutique de technologie avec des filtres et des fiches produits"
   },
   "ja": {
     "Conocer la red": "ネットワークについて",
@@ -4894,7 +4919,12 @@
     "contact.conversation.10": "導入し、使い方をご説明します。",
     "contact.conversation.11": "継続的にサポートします。",
     "contact.conversation.12": "素晴らしいですね。丁寧な対応とプロ意識が気に入りました。私のニーズを本当に理解しようとしてくださっているのが分かります。ぜひ一緒に仕事をしたいです。",
-    "contact.conversation.13": "TUPLUSを信頼していただき、ありがとうございます！💙 デジタル変革への道のりをご一緒できることを嬉しく思います。"
+    "contact.conversation.13": "TUPLUSを信頼していただき、ありがとうございます！💙 デジタル変革への道のりをご一緒できることを嬉しく思います。",
+    "Vista de la aplicación Adisgea con un saludo, opciones de bienestar y una ilustración de una pausa": "挨拶、ウェルネスの選択肢、休息のイラストを表示したAdisgeaアプリの画面",
+    "Vista de una tienda de autos con un vehículo y opciones de búsqueda": "車両と検索オプションを表示した自動車販売サイトの画面",
+    "Página de Adisgea con tarjetas de talleres y el panel de ALMA": "ワークショップのカードとALMAのパネルを表示したAdisgeaのページ",
+    "Página de Astrubal Abogados con un martillo judicial y presentación de servicios legales": "裁判官の木槌と法律サービスの紹介を表示したAstrubal弁護士事務所のページ",
+    "Catálogo de una tienda de tecnología con filtros y tarjetas de productos": "フィルターと商品カードを備えた家電店のカタログ"
   },
   "de": {
     "Conocer la red": "Netzwerk kennenlernen",
@@ -5699,7 +5729,12 @@
     "contact.conversation.10": "Wir führen sie ein und schulen Sie.",
     "contact.conversation.11": "Wir bieten fortlaufenden Support.",
     "contact.conversation.12": "Das klingt ausgezeichnet. Mir gefallen Ihre Betreuung und Ihre Professionalität. Man merkt, dass Sie wirklich verstehen möchten, was ich brauche. Ich möchte auf jeden Fall mit Ihnen zusammenarbeiten.",
-    "contact.conversation.13": "Vielen Dank für Ihr Vertrauen in TUPLUS! 💙 Wir begleiten Sie gerne auf Ihrem Weg zur digitalen Transformation."
+    "contact.conversation.13": "Vielen Dank für Ihr Vertrauen in TUPLUS! 💙 Wir begleiten Sie gerne auf Ihrem Weg zur digitalen Transformation.",
+    "Vista de la aplicación Adisgea con un saludo, opciones de bienestar y una ilustración de una pausa": "Ansicht der Adisgea-App mit Begrüßung, Wohlfühloptionen und einer Illustration einer Pause",
+    "Vista de una tienda de autos con un vehículo y opciones de búsqueda": "Ansicht eines Autohändlers mit Fahrzeug und Suchoptionen",
+    "Página de Adisgea con tarjetas de talleres y el panel de ALMA": "Adisgea-Seite mit Workshop-Karten und dem ALMA-Bereich",
+    "Página de Astrubal Abogados con un martillo judicial y presentación de servicios legales": "Seite von Astrubal Abogados mit Richterhammer und Vorstellung juristischer Dienstleistungen",
+    "Catálogo de una tienda de tecnología con filtros y tarjetas de productos": "Katalog eines Technikgeschäfts mit Filtern und Produktkarten"
   },
   "es": {
     "Conocer la red": "Conocer la red",
