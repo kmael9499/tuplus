@@ -10,6 +10,7 @@
     ['Postularme', 'Apply', '立即申请', 'Подать заявку', 'Candidatar-me', 'Postuler', '応募する', 'Bewerben'],
     ['Conoce la Red Partner', 'Discover the Partner Network', '了解合作伙伴网络', 'О партнёрской сети', 'Conheça a Rede Partner', 'Découvrir le réseau Partner', 'パートナーネットワークを見る', 'Partnernetzwerk entdecken'],
     ['Tema', 'Theme', '主题', 'Тема', 'Tema', 'Thème', 'テーマ', 'Design'],
+    ['Vistas del portal TUPLUS Partners en laptop, tablet y celular', 'TUPLUS Partners portal views on laptop, tablet and phone', '笔记本电脑、平板和手机上的 TUPLUS Partners 门户界面', 'Экраны портала TUPLUS Partners на ноутбуке, планшете и телефоне', 'Telas do portal TUPLUS Partners no notebook, tablet e celular', 'Aperçus du portail TUPLUS Partners sur ordinateur, tablette et téléphone', 'ノートPC・タブレット・スマートフォンで見る TUPLUS Partners ポータル', 'Ansichten des TUPLUS-Partners-Portals auf Laptop, Tablet und Smartphone'],
     ['PROGRAMA DE ALIANZAS TUPLUS', 'TUPLUS PARTNERSHIP PROGRAM', 'TUPLUS 合作计划', 'ПРОГРАММА ПАРТНЁРСТВА TUPLUS', 'PROGRAMA DE ALIANÇAS TUPLUS', 'PROGRAMME DE PARTENARIAT TUPLUS', 'TUPLUS アライアンスプログラム', 'TUPLUS-PARTNERPROGRAMM'],
     ['Las buenas conexiones crean', 'Good connections create', '好的连接，成就', 'Хорошие связи создают', 'Boas conexões criam', 'Les bonnes relations créent', '良いつながりが生む、', 'Gute Verbindungen schaffen'],
     ['grandes negocios.', 'great business.', '大生意。', 'большой бизнес.', 'grandes negócios.', 'de belles affaires.', '大きなビジネス。', 'großartige Geschäfte.'],

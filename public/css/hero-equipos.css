@@ -1,0 +1,61 @@
+/* Portada: laptop, tablet y celular que se turnan. Todas las medidas salen del ancho de cada equipo (--w). */
+.ux-stage{position:absolute;inset:44px 20px 34px;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-7deg));transition:transform .3s ease;animation:hv-drift 7s ease-in-out infinite}
+.hv-fit{position:absolute;inset:0;container-type:size}
+@keyframes hv-drift{0%,100%{translate:0 0}50%{translate:0 -9px}}
+
+.hv-device{position:absolute;left:50%;top:50%;width:var(--w);translate:-50% -50%;opacity:0;visibility:hidden;transform:translateY(18px) scale(.94);transition:opacity .3s ease,transform .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s}
+.hv-device.is-active{opacity:1;visibility:visible;transform:none;transition:opacity .5s ease .18s,transform .7s cubic-bezier(.16,1,.3,1) .18s,visibility 0s}
+/* Cada equipo se ve en tres cuartos: .hv-rig lo gira como un solo objeto. */
+.hv-device{perspective:calc(var(--w)*3.4);perspective-origin:50% 20%}
+.hv-rig{position:relative;transform-style:preserve-3d;transform:rotateY(var(--giro,-14deg))}
+/* Luz del ambiente detrás y sombra en el piso. */
+.hv-device:before,.hv-device:after{content:'';position:absolute;pointer-events:none;border-radius:50%}
+.hv-device:before{inset:-22% -18%;z-index:-1;transform:translateZ(-1px);background:radial-gradient(closest-side,#5f98ff3d,#5f98ff14 55%,#5f98ff00)}
+.hv-device:after{left:2%;right:2%;bottom:-8%;height:9%;z-index:-1;background:radial-gradient(closest-side,#000c,#0000)}
+.hv-body{position:relative;background:#05070a}
+/* La pantalla tiene la misma proporción que sus capturas: se ven completas. */
+.hv-screen{position:relative;overflow:hidden;background:#05080d}
+.hv-screen img{position:absolute;left:0;bottom:0;width:100%;height:100%;max-width:none;object-fit:contain;opacity:0}
+.hv-screen img.is-shown{opacity:1}
+.hv-screen:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffffff17 0,#ffffff06 24%,#ffffff00 38%)}
+.hv-cam{position:absolute;left:50%;translate:-50% 0;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3d6488,#0d1822 55%,#1c2126)}
+
+/* Laptop: tapa fina, bisagra y base con teclado en perspectiva. */
+.hv-laptop{--w:min(70cqw,100cqh);margin-top:calc(var(--w)*-.15);margin-left:calc(var(--w)*.03)}
+.hv-laptop .hv-body{padding:calc(var(--w)*.022) calc(var(--w)*.013) calc(var(--w)*.024);border-radius:calc(var(--w)*.028) calc(var(--w)*.028) 4px 4px;box-shadow:inset 0 0 0 1px #1d2430,0 0 0 1.5px #8796ad,0 0 0 3px #29323f,3px 0 0 3px #161c25}
+.hv-laptop .hv-cam{top:calc(var(--w)*.007);width:calc(var(--w)*.009);aspect-ratio:1}
+.hv-laptop .hv-screen{aspect-ratio:16/10;border-radius:3px}
+.hv-base{position:absolute;top:100%;left:-1%;width:102%;height:calc(var(--w)*.66);transform-origin:50% 0;transform:translateY(2px) rotateX(76deg);transform-style:preserve-3d;border-radius:6px 6px calc(var(--w)*.035) calc(var(--w)*.035);background:#2d3644 url('../imagenes/portada/teclado.svg') center/100% 100% no-repeat;box-shadow:inset 0 0 0 1px #8fa0ba80}
+/* Canto frontal de aluminio con la muesca para abrir. */
+.hv-base:after{content:'';position:absolute;top:100%;left:1.5%;right:1.5%;height:calc(var(--w)*.022);transform-origin:50% 0;transform:rotateX(-76deg);border-radius:0 0 40% 40%/0 0 100% 100%;background:linear-gradient(90deg,#0000 42%,#131920 42.2%,#131920 57.8%,#0000 58%) top/100% 42% no-repeat,linear-gradient(180deg,#b9c6da,#5a667a 35%,#232a35)}
+
+/* Tablet: grafito, canto con grosor y botones superiores. */
+.hv-tablet{--w:min(84cqw,132cqh)}
+.hv-tablet .hv-rig{--giro:-17deg}
+.hv-tablet .hv-body{padding:calc(var(--w)*.027);border-radius:calc(var(--w)*.05);box-shadow:inset 0 0 0 1px #232b36,0 0 0 1.5px #93a2b8,0 0 0 3px #39434f,3px 1px 0 3px #4d5969,6px 2px 0 3px #1d242d,0 calc(var(--w)*.07) calc(var(--w)*.09) calc(var(--w)*-.03) #000c}
+.hv-tablet .hv-cam{top:calc(var(--w)*.009);width:calc(var(--w)*.01);aspect-ratio:1}
+.hv-tablet .hv-screen{aspect-ratio:1100/764;border-radius:calc(var(--w)*.022)}
+.hv-tablet .hv-body:before,.hv-tablet .hv-body:after{content:'';position:absolute;bottom:calc(100% + 3px);height:3px;border-radius:3px 3px 0 0;background:#7d899b}
+.hv-tablet .hv-body:before{right:12%;width:7%}
+.hv-tablet .hv-body:after{right:21%;width:11%}
+
+/* Celular: titanio, canto con grosor, isla superior y botones. */
+.hv-phone{--w:min(52cqw,46cqh)}
+.hv-phone .hv-rig{--giro:-20deg}
+.hv-phone .hv-body{padding:calc(var(--w)*.034);border-radius:calc(var(--w)*.17);box-shadow:inset 0 0 0 1px #2b3340,0 0 0 2px #b6c3d6,0 0 0 4px #56627a,3px 1px 0 4px #7a879c,7px 2px 0 4px #262e3a,0 calc(var(--w)*.12) calc(var(--w)*.17) calc(var(--w)*-.05) #000c}
+.hv-phone .hv-body:before,.hv-phone .hv-body:after{content:'';position:absolute;width:3px;background:#8d9ab0}
+.hv-phone .hv-body:before{right:calc(100% + 4px);top:19%;height:9%;border-radius:3px 0 0 3px;box-shadow:0 calc(var(--w)*.24) 0 #8d9ab0}
+.hv-phone .hv-body:after{left:calc(100% + 11px);top:26%;height:14%;border-radius:0 3px 3px 0}
+.hv-phone .hv-screen{aspect-ratio:520/1150;border-radius:calc(var(--w)*.137)}
+.hv-phone .hv-screen img{height:auto;aspect-ratio:520/1067}
+.hv-status{position:absolute;z-index:1;inset:0 0 auto;height:calc(var(--w)*.15 + 1px);display:flex;justify-content:space-between;align-items:center;padding:0 calc(var(--w)*.085);font-size:calc(var(--w)*.048);font-weight:700;color:#fff}
+.hv-status b{width:1.7em;height:.8em;border-radius:.2em;background:currentColor;opacity:.85}
+.hv-island{position:absolute;left:50%;top:50%;translate:-50% -50%;width:31%;height:62%;border-radius:99px;background:#000}
+.hv-screen[data-bar="dark"] .hv-status{background:#05080d}
+.hv-screen[data-bar="navy"] .hv-status{background:#0b192c}
+
+@media(max-width:850px){.ux-stage{inset:34px 8px}}
+@media(max-width:600px){.ux-stage{transform:none}.hv-laptop{--w:min(70cqw,100cqh)}.hv-phone{--w:min(46cqw,39cqh)}}
+html[data-motion="off"] .ux-stage{animation:none;transform:none}
+html[data-motion="off"] .hv-device{transition:none}
+@media(prefers-reduced-motion:reduce){.ux-stage{animation:none;transform:none}.hv-device,.hv-device.is-active{transition:none}}

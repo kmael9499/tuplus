@@ -121,6 +121,11 @@ html:has(body.partners-page)::before { display: none; }
   box-shadow: none;
   color: var(--ink);
 }
+/* Con aspecto de WhatsApp, la pregunta que se cierra conserva el color de su mensaje. */
+:root body.partners-page .fq2.wa .faq-list details.is-closing summary {
+  background: var(--wa-in);
+  color: var(--wa-ink);
+}
 @keyframes pm-bubble {
   from { opacity: 0; transform: translateY(6px) scale(.98); }
 }
@@ -199,11 +204,6 @@ html[data-theme="dark"] .partner-application .pa-actions .partner-button { color
 .partners-page :is(.pp-button, .partner-button, .sc-button-primary, .sc-button-quiet, .sc-req-cta):active {
   transform: scale(.97);
 }
-html[data-theme="dark"] .partners-page .sc-marquee-band {
-  border-block: 1px solid var(--pm-line);
-  background: rgba(10, 26, 38, .55);
-}
-html[data-theme="dark"] .partners-page .sc-marquee-inner { color: #c3d0d8; }
 
 /* ---------- Entradas ---------- */
 .pm-wait,

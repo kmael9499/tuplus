@@ -271,20 +271,6 @@ html[data-theme="dark"] .sl-page{--sl-panel:#0c1a24;--sl-panel-2:#14283a}
 .sl-steps p{margin:0;color:var(--muted);line-height:1.6}
 
 /* ---------- Otras soluciones ---------- */
-.sl-more{padding:24px 0 110px}
-.sl-more-head{display:flex;flex-direction:column;margin-bottom:28px}
-.sl-more-head h2{margin:0;font-size:clamp(28px,2.6vw,38px)}
-.sl-more-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.sl-more-card{display:block;border-radius:18px;overflow:hidden;background:#122c3d;color:#fff;text-decoration:none;transition:translate .35s cubic-bezier(.2,.65,.3,1),box-shadow .35s}
-.sl-more-card:hover{translate:0 -6px;box-shadow:0 26px 50px -26px #0c2231aa}
-.sl-more-media{display:block;aspect-ratio:16/10;overflow:hidden}
-.sl-more-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.65,.3,1)}
-.sl-more-card:hover img{transform:scale(1.06)}
-.sl-more-text{display:flex;align-items:center;gap:10px;padding:16px 18px;font-weight:600;font-size:15px}
-.sl-more-text b{font-size:10px;letter-spacing:.14em;color:#e2c785}
-.sl-more-text i{margin-left:auto;font-style:normal;color:#e2c785;transition:translate .3s}
-.sl-more-card:hover .sl-more-text i{translate:3px -3px}
-.sl-more-card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 /* ---------- Adaptación ---------- */
 @media(max-width:1050px){
@@ -298,7 +284,6 @@ html[data-theme="dark"] .sl-page{--sl-panel:#0c1a24;--sl-panel-2:#14283a}
   .sl-shop-steps{grid-template-columns:repeat(4,1fr);width:100%}
   .sl-shop-steps li{flex-direction:column;gap:4px;padding:12px}
   .sl-shop-stats{grid-template-columns:repeat(3,1fr);width:100%}
-  .sl-more-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:760px){
   .sl-hero{padding:36px 0 64px}
@@ -339,7 +324,6 @@ html[data-theme="dark"] .sl-page{--sl-panel:#0c1a24;--sl-panel-2:#14283a}
   .sl-steps li{padding-left:72px}
   .sl-step-dot{position:absolute;left:0;top:0}
   .sl-steps-head{flex-direction:column;align-items:flex-start}
-  .sl-more-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){
   .sl-page [data-reveal]{opacity:1;translate:none;transition:none}

@@ -1,6 +1,5 @@
 /* Secciones inferiores de la portada (ver secciones-v2.css):
    - Cómo trabajamos: los pasos avanzan solos mientras la sección está a la vista; clic o teclado eligen uno.
-   - Somos TUPLUS: luz que sigue al cursor sobre cada tarjeta.
    - Contacto: la vista previa del mensaje se llena con lo que se escribe en el formulario. */
 (() => {
   'use strict';
@@ -10,7 +9,7 @@
   const stage = document.querySelector('.pr2-stage');
   if (stage) {
     const steps = [...stage.querySelectorAll('.pr2-steps > li')];
-    const scenes = [...stage.querySelectorAll('.pr2-scene')];
+    const scenes = [...stage.querySelectorAll('[data-scene]')];
     let current = 0;
     function show(index) {
       current = (index + steps.length) % steps.length;
@@ -20,77 +19,89 @@
         step.classList.toggle('is-active', on);
         step.querySelector('.pr2-tab').setAttribute('aria-expanded', String(on));
       });
-      // Volver a mostrar la escena reinicia sus animaciones.
-      scenes.forEach((scene, i) => scene.classList.toggle('is-active', i === current));
-      elapsed = 0; paint();
+      scenes.forEach(scene => scene.classList.toggle('is-active', Number(scene.dataset.scene) === current));
+      schedule();
     }
-    // Cada paso dura STEP_MS; la barra del paso activo muestra cuánto falta para el siguiente.
-    const STEP_MS = 7000;
-    let elapsed = 0, last = performance.now();
-    const paint = () => steps.forEach((step, i) => step.style.setProperty('--p', i === current ? (reduce.matches ? 1 : Math.min(1, elapsed / STEP_MS)).toFixed(3) : '0'));
-    setInterval(() => {
-      const now = performance.now(), dt = Math.min(250, now - last); last = now;
-      if (reduce.matches || stage.classList.contains('is-paused') || document.hidden) return;
-      elapsed += dt;
-      if (elapsed >= STEP_MS) show(current + 1); else paint();
-    }, 50);
+    // Cada paso dura STEP_MS; solo avanza mientras la sección se ve y nadie tiene el ratón encima.
+    const STEP_MS = 3500;
+    let timer = 0, visible = false, hovering = false;
+    function schedule() {
+      clearTimeout(timer);
+      if (reduce.matches || !visible || hovering || document.hidden) return;
+      timer = setTimeout(() => show(current + 1), STEP_MS);
+    }
     steps.forEach((step, i) => {
       step.querySelector('.pr2-tab').addEventListener('click', () => show(i));
     });
-    const setPaused = () => stage.classList.toggle('is-paused', !visible || hovering);
-    let visible = false, hovering = false;
-    stage.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovering = true; setPaused(); } });
-    stage.addEventListener('pointerleave', () => { hovering = false; setPaused(); });
+    stage.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') { hovering = true; schedule(); } });
+    stage.addEventListener('pointerleave', () => { hovering = false; schedule(); });
+    // En pantallas táctiles, deslizar la foto cambia de paso.
+    const visual = stage.querySelector('.pr2-visual');
+    let startX = null;
+    visual.addEventListener('pointerdown', event => { startX = event.pointerType === 'mouse' ? null : event.clientX; });
+    visual.addEventListener('pointerup', event => {
+      if (startX === null) return;
+      const moved = event.clientX - startX;
+      startX = null;
+      if (Math.abs(moved) > 40) show(current + (moved < 0 ? 1 : -1));
+    });
+    visual.addEventListener('pointercancel', () => { startX = null; });
+    document.addEventListener('visibilitychange', schedule);
+    reduce.addEventListener?.('change', schedule);
     if ('IntersectionObserver' in window) {
       let first = true;
       new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && first) { first = false; show(0); }
-        setPaused();
+        if (visible && first) { first = false; show(0); } else schedule();
       }, {threshold: .35}).observe(stage);
     } else visible = true;
-    show(0); setPaused();
+    show(0);
   }
 
-  // -- Somos TUPLUS: brillo bajo el cursor --
-  document.querySelectorAll('.ab2-tile').forEach(tile => tile.addEventListener('pointermove', event => {
-    const rect = tile.getBoundingClientRect();
-    tile.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-    tile.style.setProperty('--my', `${event.clientY - rect.top}px`);
-  }));
-
-  // El máximo del degradado está a 288° desde arriba; la rotación procede del
-  // mismo pseudo-elemento que dibuja el barrido, no de un reloj paralelo.
-  const radar = document.querySelector('.ab2-bird');
-  const radarLogos = radar ? [...radar.querySelectorAll('.ab2-radar-logo')] : [];
-  if (radar && radarLogos.length) {
-    const detected = new WeakSet();
-    const previous = new WeakMap();
-    function paintRadar() {
-      if (reduce.matches) {
-        radarLogos.forEach(logo => { logo.style.removeProperty('opacity'); logo.style.removeProperty('--radar-glow'); });
-      } else {
-        const transform = getComputedStyle(radar, '::before').transform;
-        const matrix = transform === 'none' ? null : new DOMMatrixReadOnly(transform);
-        const sweep = ((matrix ? Math.atan2(matrix.b, matrix.a) * 180 / Math.PI : 0) + 288 + 360) % 360;
-        const bounds = radar.getBoundingClientRect();
-        radarLogos.forEach(logo => {
-          const rect = logo.getBoundingClientRect();
-          const dx = rect.left + rect.width / 2 - (bounds.left + bounds.width / 2);
-          const dy = rect.top + rect.height / 2 - (bounds.top + bounds.height / 2);
-          const bearing = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360;
-          const phase = (sweep - bearing + 360) % 360;
-          const last = previous.get(logo);
-          if (last !== undefined && last > 180 && phase < 180) detected.add(logo);
-          previous.set(logo, phase);
-          const opacity = detected.has(logo) ? Math.max(0, Math.min(1, phase / 12, (150 - phase) / 60)) : 0;
-          logo.style.opacity = opacity.toFixed(3);
-          logo.style.setProperty('--radar-glow', Math.max(0, 1 - phase / 35).toFixed(3));
-        });
-      }
-      requestAnimationFrame(paintRadar);
+  // -- Somos TUPLUS: radar. Un solo reloj mueve el barrido y enciende cada logo justo cuando le pasa por encima. --
+  const radar = document.querySelector('.ns-radar');
+  if (radar) {
+    const sweep = radar.querySelector('.ns-sweep');
+    const blips = [...radar.querySelectorAll('.ns-blips li')];
+    const PERIOD = 6000;
+    let angle = 330, last = 0, frame = 0, onScreen = false;
+    const still = () => reduce.matches || document.documentElement.dataset.motion === 'off';
+    function paint() {
+      sweep.style.transform = `rotate(${angle - 306}deg)`;
+      blips.forEach((blip, i) => {
+        // Grados recorridos desde que el borde del barrido tocó este logo (van cada 360 / total).
+        const past = (angle - i * 360 / blips.length + 360) % 360;
+        const light = past > 354 ? (past - 354) / 6 : past < 38 ? 1 : past < 88 ? 1 - (past - 38) / 50 : 0;
+        blip.style.opacity = light.toFixed(3);
+        blip.style.scale = (0.82 + light * 0.18).toFixed(3);
+        blip.classList.toggle('is-hit', past < 55);
+      });
     }
-    requestAnimationFrame(paintRadar);
+    function tick(now) {
+      if (last) angle = (angle + Math.min(100, now - last) / PERIOD * 360) % 360;
+      last = now;
+      paint();
+      frame = requestAnimationFrame(tick);
+    }
+    function run() {
+      cancelAnimationFrame(frame);
+      last = 0;
+      const moving = !still();
+      radar.classList.toggle('is-scanning', moving);
+      if (!moving) {
+        sweep.style.removeProperty('transform');
+        blips.forEach(blip => { blip.removeAttribute('style'); blip.classList.remove('is-hit'); });
+        return;
+      }
+      paint();
+      if (onScreen && !document.hidden) frame = requestAnimationFrame(tick);
+    }
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; run(); }).observe(radar);
+    else onScreen = true;
+    document.addEventListener('visibilitychange', run);
+    document.addEventListener('tuplus:motion', run);
+    reduce.addEventListener?.('change', run);
+    run();
   }
 
 })();

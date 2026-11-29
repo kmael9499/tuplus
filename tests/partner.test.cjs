@@ -184,9 +184,9 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
         checks += 5;
       }
       for (const id of Object.keys(data)) {
-        document
-          .querySelector('.pp-globe-country-list [data-country="' + id + '"]')
-          .click();
+        document.dispatchEvent(
+          new window.CustomEvent("tuplus:country-select", { detail: { id } }),
+        );
         await pause();
         assert.equal(
           document.getElementById("pp-country-name").textContent,
@@ -200,7 +200,7 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
         assert.equal(
           document.querySelectorAll('[data-country][aria-pressed="true"]')
             .length,
-          2,
+          1,
         );
         checks += 4;
       }

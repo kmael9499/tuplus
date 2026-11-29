@@ -73,18 +73,7 @@ html[data-theme="dark"] .brand-dark {
   color:var(--gold-ink);
   font-size:18px
 }
- .ux-scene[data-demo="sistema"] .ux-sculpture i {
-  background:linear-gradient(100deg,#f1dfb2,#b79856 80%,#ddc289);
-  box-shadow:inset 3px 3px 7px #ffffff44,inset -4px -1px 8px #765c3033;
-  animation:bar-breathe 5s ease-in-out infinite;
-  transform-origin:bottom
-}
- .ux-scene[data-demo="sistema"] .ux-sculpture i:nth-child(2) {
-  animation-delay:-1.7s
-}
-.ux-scene[data-demo="sistema"] .ux-sculpture i:nth-child(3) {
-  animation-delay:-3.2s
-}
+
  .ux-orbit-one {
   animation:orbit-breathe 14s ease-in-out infinite
 }
@@ -125,18 +114,6 @@ html[data-theme="dark"] .brand-dark {
 }
 .reveal-ready:not(.reveal-pending) {
   opacity:1
-}
- .ux-demo-body.is-switching {
-  animation:demo-enter .38s ease both
-}
- @keyframes bar-breathe {
-  0%,100% {
-    scale:1 1
-  }
-  50% {
-    scale:1 .88
-  }
-
 }
  @keyframes orbit-breathe {
   0%,100% {
@@ -242,7 +219,7 @@ html[data-motion="off"] .reveal-pending {
     opacity:1;
     transform:none
   }
-  .ux-depth,.ux-float,.ux-orbit,.ux-sculpture i,.faq-list details[open]>p,.ux-demo-body.is-switching {
+  .ux-float,.ux-orbit,.faq-list details[open]>p{
     animation:none!important;
     transition:none!important
   }

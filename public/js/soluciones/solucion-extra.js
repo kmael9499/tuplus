@@ -32,3 +32,14 @@
   else { visible = true; schedule(); }
   show(0);
 })();
+
+/* "Explora otras soluciones": la solución señalada (ratón o teclado) muestra su vista en grande. */
+(() => {
+  'use strict';
+  const cards = [...document.querySelectorAll('.sl-more-card')];
+  const show = card => cards.forEach(item => item.classList.toggle('is-active', item === card));
+  cards.forEach(card => {
+    card.addEventListener('pointerenter', () => show(card));
+    card.addEventListener('focus', () => show(card));
+  });
+})();
