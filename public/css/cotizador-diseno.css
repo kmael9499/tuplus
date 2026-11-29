@@ -167,15 +167,6 @@ html[data-theme=dark] .ambient .orb{opacity:.42!important}
 /* ===== 12. BARRA DE SCROLL DORADA ===== */
 .xd-scroll{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#b4893a,#f6e0ae,#e1c38b);box-shadow:0 0 14px rgba(225,195,139,.8);pointer-events:none}
 
-/* ===== 13. CINTA DE BENEFICIOS ===== */
-.xd-marquee{position:relative;overflow:hidden;margin:8px 0 0;padding:17px 0;border-block:1px solid var(--page-line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.xd-track{display:flex;width:max-content;animation:xd-marq 42s linear infinite}
-.xd-marquee:hover .xd-track{animation-play-state:paused}
-.xd-grp{display:flex;flex-shrink:0}
-.xd-grp span{position:relative;padding-right:56px;font:500 12px "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:var(--page-muted)}
-.xd-grp span::after{content:"\2726";position:absolute;right:20px;color:#d6ac5f}
-@keyframes xd-marq{to{transform:translateX(-50%)}}
-
 /* ===== 14. APARICIÓN SUAVE AL HACER SCROLL ===== */
 .xd-rise.xd-rise{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .xd-rise.xd-rise.in{opacity:1;transform:none}
@@ -188,7 +179,7 @@ html[data-theme=dark] .ambient .orb{opacity:.42!important}
 .start-quote:hover{box-shadow:0 18px 44px rgba(214,172,95,.35)}
 .hero-stage{box-shadow:0 30px 80px rgba(18,44,61,.14),0 0 0 1px rgba(214,172,95,.18)}
 .xd-faq details,.xd-how-grid li{will-change:transform}
-@media print{.xd-scroll,.xd-marquee{display:none!important}}
+@media print{.xd-scroll{display:none!important}}
 
 /* ===== 16. INSIGNIAS DE CONFIANZA EN LA PORTADA ===== */
 .xd-pills{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0}
@@ -223,13 +214,13 @@ html{scroll-behavior:smooth}
 .xd-pricebadge b{display:block;font:700 18px "DM Mono",monospace;white-space:nowrap}
 .xd-pricebadge em{font:500 9px "DM Mono",monospace;font-style:normal;letter-spacing:.1em;color:#cfb581}
 @keyframes xd-bob{50%{transform:translateY(-8px)}}
-.xd-pollen{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#ffd36b;box-shadow:0 0 10px #ffc83d;opacity:.85;pointer-events:none;animation:xd-pol var(--d) ease-in-out infinite alternate}
-@keyframes xd-pol{to{transform:translate(14px,-22px) scale(.5);opacity:.2}}
+.xd-flags{position:absolute;inset:0;z-index:2;pointer-events:none}
+.xd-flags img{position:absolute;width:22px;height:15px;margin:-7px 0 0 -11px;border-radius:3px;object-fit:cover;scale:var(--s,1);box-shadow:0 0 10px rgba(255,200,61,.55);animation:xd-flag-burst 4.5s cubic-bezier(.2,.7,.3,1) var(--wait,0ms) both}
+.xd-flags img.on{scale:1.35;box-shadow:0 0 0 1.5px #d6ac5f,0 0 14px #ffc83d}
+.xd-flags img.on{animation-name:xd-flag-burst-on}
+@keyframes xd-flag-burst-on{0%{opacity:0;translate:var(--fx,0px) var(--fy,0px);scale:.2}16%{opacity:1;translate:0px 0px;scale:1.35}78%{opacity:1;scale:1.35}100%{opacity:0;translate:var(--dx,0px) var(--dy,0px);scale:.5}}
+@keyframes xd-flag-burst{0%{opacity:0;translate:var(--fx,0px) var(--fy,0px);scale:.2}16%{opacity:1;translate:0px 0px;scale:var(--s,1)}78%{opacity:1;scale:var(--s,1)}100%{opacity:0;translate:var(--dx,0px) var(--dy,0px);scale:.4}}
 .xd-orbit2{position:absolute;left:50%;top:50%;width:310px;height:310px;margin:-155px 0 0 -155px;border-radius:50%;border:1px dashed rgba(214,172,95,.38);pointer-events:none;animation:xd-spin 26s linear infinite}
-.xd-orbit2 i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffd36b;box-shadow:0 0 12px #ffc83d}
-.xd-orbit2 i:nth-child(1){top:-4px;left:50%}
-.xd-orbit2 i:nth-child(2){bottom:22px;left:11%}
-.xd-orbit2 i:nth-child(3){bottom:22px;right:11%}
 
 /* ===== 19. CELULAR: WhatsApp en círculo, botón para subir ===== */
 .floating-whatsapp span:not(.wa-symbol){white-space:nowrap}
@@ -246,6 +237,7 @@ html[data-theme="dark"] .floating-whatsapp{background:#254759;border-color:#4d6d
   .xd-pricebadge b{font-size:15px}
   .market-field select,#currencySelect{min-height:52px}
   .xd-flag{bottom:17px}
+  .xd-flags img{width:19px;height:13px;margin:-6px 0 0 -9px}
 }
 .xd-top{position:fixed;left:14px;bottom:14px;z-index:60;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(225,195,139,.55);background:rgba(18,44,61,.92);color:#f6e0ae;cursor:pointer;box-shadow:0 10px 28px rgba(18,44,61,.35);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .3s,transform .3s}
 .xd-top.on{opacity:1;transform:none;pointer-events:auto}
@@ -276,4 +268,4 @@ html[data-theme="dark"] .floating-whatsapp{background:#254759;border-color:#4d6d
 .toast{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 18px 46px rgba(18,44,61,.3),0 0 0 1px rgba(214,172,95,.5)}
 .pay-btn{transition:transform .2s,box-shadow .2s}
 .pay-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(225,195,139,.3)}
-@media print{.xd-top,.xd-cta,.xd-pricebadge,.xd-pollen,.xd-orbit2{display:none!important}}
+@media print{.xd-top,.xd-cta,.xd-pricebadge,.xd-flags,.xd-orbit2{display:none!important}}

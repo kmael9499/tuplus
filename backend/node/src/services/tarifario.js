@@ -29,7 +29,9 @@ const soportes = { '30': 0, web: 150, store: 300, plus: 550 };
 
 const PAGINA_CONTENIDO = 150;
 const PACK_CONTENIDO = 650;
-const RECARGO_PRIORITARIA = 0.20;
+const RECARGO_PRIORITARIA = 0.20; // máximo: al adelantar la mitad del plazo
+// Plazo máximo en días hábiles (catalog.delivery en cotizador.js).
+const PLAZO_MAXIMO = { landing: 16, website: 30, catalog: 45, ecommerce: 45, webapp: 15 };
 
 const entero = (valor, min, max) => {
   const n = Number(valor);
@@ -91,7 +93,15 @@ if (motion) {
 }
 
   const implementacion = Math.round(suma);
-  const prioritaria = datos.prioritaria ? Math.round(implementacion * RECARGO_PRIORITARIA) : 0;
+  // Recargo proporcional a los días adelantados. Sin el dato de días se aplica el máximo.
+  let proporcion = datos.prioritaria ? 1 : 0;
+  if (datos.prioritaria && datos.dias_prioridad !== undefined) {
+    const tope = Math.floor(PLAZO_MAXIMO[datos.proyecto_clave] / 2);
+    const dias = entero(datos.dias_prioridad, 1, tope);
+    if (dias === null) throw new Error('Días de prioridad no válidos');
+    proporcion = dias / tope;
+  }
+  const prioritaria = Math.round(implementacion * (RECARGO_PRIORITARIA * proporcion));
   const subtotalPen = implementacion + prioritaria + soportes[datos.soporte_clave];
   const totalPen = datos.igv ? Math.round(subtotalPen * IGV) : Math.round(subtotalPen);
 

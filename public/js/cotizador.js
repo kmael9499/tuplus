@@ -18,7 +18,7 @@ const state = {
   design: "clean",
   motion: false,
   support: "30",
-  rush: false,
+  rushDays: 0,
   hosting: false,
   tax: false,
   country: "PE",
@@ -88,8 +88,7 @@ const designs = {clean:{label:"Clean / inteligente",price:0},custom:{label:"Cust
 // Soporte mensual: pago recurrente, no entra al total de implementación.
 const supports = {"30":{label:"Sin soporte mensual adicional",monthly:0},web:{label:"Soporte web",monthly:150},store:{label:"Soporte tienda",monthly:300},plus:{label:"Soporte ampliado",monthly:550}};
 const CONTENT_PAGE = 150, CONTENT_PACK = 650; // contenido profesional: S/150 por página o S/650 cada 5
-const RUSH_RATE = .20;                         // entrega prioritaria: +20 % del valor de la implementación
-const RUSH_CUT = .75;                          // y el plazo se recorta a ese porcentaje
+const RUSH_RATE = .20;                         // entrega prioritaria: recargo máximo sobre la implementación
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -139,8 +138,11 @@ function implementationCost(){
   if (state.motion) sum += motionOption.price;
   return Math.round(sum);
 }
-function rushAmount(){ return Math.round(implementationCost()*RUSH_RATE); }
-function rushCost(){ return state.rush ? rushAmount() : 0; }
+/* Entrega prioritaria: se puede adelantar hasta la mitad del plazo máximo y el recargo es proporcional. */
+function rushMaxDays(){ return Math.floor((catalog[state.project]?.delivery?.[1] || 0)/2); }
+function rushDays(){ return Math.max(0, Math.min(rushMaxDays(), Math.round(Number(state.rushDays)) || 0)); }
+function rushRate(){ return rushDays() ? RUSH_RATE*rushDays()/rushMaxDays() : 0; }
+function rushCost(){ return Math.round(implementationCost()*rushRate()); }
 function subtotal(){ return implementationCost() + rushCost() + (supports[state.support]?.monthly || 0); }
 /* Descuentos: cupón y descuento por fecha NO se suman, se aplica el mayor.
    Las reglas finales las valida el backend; aquí solo se muestra el efecto. */
@@ -171,7 +173,9 @@ function pending(){
   return {items, min:withTax(min), max:withTax(max), open:items.some(i=>i.range[1]==null)};
 }
 const rangeText = (min,max,open) => open||max===min ? `${t("desde")} ${money(min)}` : `${money(min)} — ${money(max)}`;
-function hostingInfo(){ return state.project==="ecommerce" ? {label:"Hosting tienda + dominio básico (configuración)", yearly:900} : {label:"Hosting básico + dominio básico (configuración)", yearly:420}; }
+// El alojamiento anual solo se ofrece con la tienda e-commerce.
+const offersHosting = () => state.project==="ecommerce";
+function hostingInfo(){ return {label:"Hosting tienda + dominio básico (configuración)", yearly:900}; }
 // El primer mes de soporte se suma al estimado; el hosting anual se lista aparte.
 function recurring(){
   const rows = [];
@@ -180,12 +184,12 @@ function recurring(){
   if(state.hosting){ const h = hostingInfo(); rows.push({label:h.label, text:`${t("desde")} ${money(withTax(h.yearly))} / ${t("año")}`}); }
   return rows;
 }
-function deliveryDays(priority=state.rush){
-  // Plazo fijo por tipo de proyecto: los extras no lo alargan. Solo la entrega urgente lo acorta.
+function deliveryDays(ahead=rushDays()){
+  // Plazo fijo por tipo de proyecto: los extras no lo alargan. Solo la entrega prioritaria lo acorta.
   const range = catalog[state.project]?.delivery;
   if(!Array.isArray(range) || range.length!==2 || !range.every(n=>Number.isFinite(n) && n>0) || range[1]<range[0]) return "";
   let [min,max] = range;
-  if(priority){ min = Math.max(3, Math.ceil(min*RUSH_CUT)); max = Math.max(min, Math.ceil(max*RUSH_CUT)); }
+  if(ahead){ const fast = max-ahead; min = Math.max(3, Math.round(min*fast/max)); max = Math.max(min, fast); }
   const unit = t("días hábiles");
   return min===max ? `${min} ${unit}` : `${min}–${max} ${unit}`;
 }
@@ -197,6 +201,8 @@ function setProject(key){
   state.project=key;
   if(!project().tiers[state.tier]) state.tier="pro";
   state.pages=tierCfg().included;
+  if(!offersHosting()) state.hosting=false;
+  state.rushDays=rushDays(); // el tope cambia con el plazo de cada tipo
 }
 function setTier(key){
   if(!project().tiers[key]) return;
@@ -206,34 +212,9 @@ function setTier(key){
   if(followed) state.pages=tierCfg().included;
 }
 const clampBlocks = n => Math.max(0, Math.min(10, Math.round(Number(n)) || 0));
-function save(){
-  try { localStorage.setItem("tuplusQuote", JSON.stringify({
-    project:state.project,tier:state.tier,pages:state.pages,blocks20:state.blocks20,blocks50:state.blocks50,contentPro:state.contentPro,features:[...state.features],
-    design:state.design,motion:state.motion,support:state.support,rush:state.rush,hosting:state.hosting,tax:state.tax,currency:state.currency,country:state.country,currencyManual:state.currencyManual,version:3
-  })); } catch { /* El cálculo funciona aunque el navegador bloquee el guardado. */ }
-}
-function load(){
-  try{
-    const q = JSON.parse(localStorage.getItem("tuplusQuote") || "null");
-    if(!q) return;
-    state.project = Object.hasOwn(catalog,q.project) ? q.project : state.project;
-    state.tier = Object.hasOwn(project().tiers,q.tier) ? q.tier : "pro";
-    state.pages = Math.max(1,Math.min(20,Math.round(Number(q.pages)) || state.pages));
-    state.blocks20 = clampBlocks(q.blocks20);
-    state.blocks50 = clampBlocks(q.blocks50);
-    state.contentPro = !!q.contentPro;
-    state.features = new Set(Array.isArray(q.features) ? q.features.filter(k=>Object.hasOwn(features,k)) : []);
-    state.design = q.design === "premium" ? "clean" : (Object.hasOwn(designs,q.design) ? q.design : state.design);
-    state.motion = !!q.motion || q.design === "premium";
-    state.support = Object.hasOwn(supports,q.support) ? q.support : "30";
-    state.rush = !!q.rush;
-    state.hosting = !!q.hosting;
-    state.tax = !!q.tax;
-    state.country = countries.has(q.country) ? q.country : 'PE';
-    state.currencyManual = q.version>=2 && q.currencyManual===true && Object.hasOwn(currencyMeta,q.currency);
-    state.currency = state.currencyManual ? q.currency : countries.currency(state.country);
-  }catch{}
-}
+/* El cotizador no guarda el avance: cada carga empieza de cero.
+   Solo borra lo que hayan dejado versiones anteriores. */
+try { localStorage.removeItem("tuplusQuote"); } catch { /* sin almacenamiento no hay nada que borrar */ }
 function priceText(el){
   const pen = Number(el.dataset.pen), max = el.dataset.penMax ? Number(el.dataset.penMax) : null;
   if(el.dataset.included==="true") return t("Incluido");
@@ -324,19 +305,32 @@ function renderFeatures(){
     el.classList.toggle("is-pending",!!f.range);
   });
   const h=hostingInfo(), hp=$("#hostingPrice");
+  $("#hostingToggle").hidden=!offersHosting();
   $("#hostingLabel").textContent=t(h.label); hp.dataset.pen=h.yearly;
 }
 
 function renderDeliveryIndicator(){
   const el=$("#deliveryIndicator");
   if(!el) return;
-  const current=deliveryDays(), normal=deliveryDays(false);
+  const current=deliveryDays(), normal=deliveryDays(0);
   const title=current ? `${t("Entrega estimada")}: ${current}` : t("Completa las opciones para estimar la entrega");
-  const detail=current && state.rush ? `${t("Entrega prioritaria")} · ${t("Plazo habitual")}: ${normal} → ${t("Prioritario")}: ${current}` : "";
+  const detail=current && rushDays() ? `${t("Entrega prioritaria")} · ${t("Plazo habitual")}: ${normal} → ${t("Prioritario")}: ${current}` : "";
   const main=el.querySelector(".delivery-indicator-main"), comparison=el.querySelector(".delivery-indicator-comparison");
   if(main.textContent!==title) main.textContent=title;
   if(comparison.textContent!==detail) comparison.textContent=detail;
   el.classList.toggle("is-priority",!!detail);
+}
+const daysAhead = () => t(rushDays()===1?"{days} día antes":"{days} días antes").replace("{days}", rushDays());
+function renderRush(){
+  const range=$("#rushRange"), max=rushMaxDays(), days=rushDays();
+  range.max=max; range.value=days;
+  range.style.setProperty("--fill", `${max ? days/max*100 : 0}%`);
+  range.setAttribute("aria-valuetext", days ? `${daysAhead()}: ${deliveryDays()}` : t("Sin adelanto"));
+  const percent=new Intl.NumberFormat(window.TUPLUS_I18N?.locale||'es',{maximumFractionDigits:1}).format(rushRate()*100);
+  $("#rushPrice").textContent = `+${money(rushCost())} · ${percent}%`;
+  $("#rushMax").textContent = t("{days} días antes").replace("{days}", max);
+  $("#rushAhead").textContent = days ? daysAhead() : t("Sin adelanto");
+  $("#rushDeadline").textContent = deliveryDays();
 }
 function sync(){
   renderDeliveryIndicator();
@@ -356,15 +350,7 @@ function sync(){
     const motionAddon = $("#motionAddon");
     if (motionAddon) { motionAddon.classList.toggle("selected", state.motion); motionAddon.setAttribute("aria-pressed", String(state.motion)); }
   $$(".radio-card[data-support]").forEach(el => el.classList.toggle("selected", el.dataset.support===state.support));
-  $("#rushToggle").classList.toggle("active", state.rush); $("#rushToggle").setAttribute("aria-pressed", state.rush);
-  // Mostrar el importe exacto del recargo, incluso antes de activar la entrega prioritaria.
-  const rushPrice = $("#rushToggle").querySelector("strong");
-  const rushDescription = $("#rushToggle").querySelector("small");
-  const rushValue = money(rushAmount());
-  if (rushPrice) rushPrice.textContent = `+${rushValue} · 20%`;
-  if (rushDescription) rushDescription.textContent = state.rush
-    ? t("Entrega acelerada activada. Se añadieron {amount} (20 % del valor de implementación).").replace("{amount}", rushValue)
-    : t("¿La necesitas antes de los plazos indicados? Al activarla se añadirán {amount} (20 % del valor de implementación).").replace("{amount}", rushValue);
+  renderRush();
   $("#hostingToggle").classList.toggle("active", state.hosting); $("#hostingToggle").setAttribute("aria-pressed", state.hosting);
   $("#taxToggle").classList.toggle("active", state.tax); $("#taxToggle").setAttribute("aria-pressed", state.tax);
   $("#taxToggle").querySelector("span").textContent = "";
@@ -424,22 +410,65 @@ function summaryRows(){
   state.features.forEach(k=>{ const f=featureInfo(k); if(!f.range) rows.push([t(f.label), f.included?inc:money(f.price)]); });
   rows.push([`${t("Diseño")} · ${t(designs[state.design].label)}`, designs[state.design].price ? money(designs[state.design].price) : inc]);
     if (state.motion) rows.push([t(motionOption.label), `${money(motionOption.range[0])} — ${money(motionOption.range[1])}`]);
-  if(state.rush) rows.push([t("Entrega prioritaria"), `+${money(rushCost())}`]);
+  if(rushDays()) rows.push([`${t("Entrega prioritaria")} · ${daysAhead()}`, `+${money(rushCost())}`]);
   const disc = discountInfo();
   if(disc.amount) rows.push([`${t("Descuento")} · ${disc.label}`, `−${money(disc.amount)}`]);
   if(state.tax) rows.push(["IGV 18%", money(Math.round((subtotal()-disc.amount)*.18))]);
   return rows;
 }
+// Conceptos que forman el subtotal, con cantidad y precio unitario, para el detalle de los PDF.
+function quoteLines(){
+  const p=project(), c=tierCfg(), lines=[];
+  const add=(label, amount, detail="", qty=1, unit=amount)=>lines.push({label:t(label), detail, qty, unit:amount?money(unit):t("Incluido"), amount:amount?money(amount):t("Incluido"), pen:amount});
+  add(projectLabel(), c.price, t(c.scope));
+  if(extraUnits()) add(p.unit==="section"?"Secciones adicionales":"Páginas adicionales", pagesExtraCost(), "", extraUnits(), p.extraRate);
+  if(p.products) for(const [key,block] of Object.entries(productBlocks)) if(state[key]) add(`Bloque de ${block.qty} productos`, state[key]*block.price, "", state[key], block.price);
+  if(state.contentPro) add("Contenido profesional", contentCost(), `${contentUnits()} ${unitName(contentUnits())}`);
+  state.features.forEach(k=>{ const f=featureInfo(k); if(!f.range) add(f.label, f.price||0); });
+  add(`${t("Diseño")} · ${t(designs[state.design].label)}`, designs[state.design].price||0);
+  if(state.motion) add(motionOption.label, motionOption.price, `Mínimo incluido; hasta ${money(motionOption.range[1])} según el alcance`);
+  if(rushDays()) add("Entrega prioritaria", rushCost(), daysAhead());
+  const support=supports[state.support];
+  if(support.monthly) add(support.label, support.monthly, t("primer mes"));
+  return lines;
+}
+// Los PDF salen en español: sus fuentes no cubren chino, ruso ni japonés.
+function spanishQuote(){
+  const i18n=window.TUPLUS_I18N;
+  window.TUPLUS_I18N={t:value=>value, locale:'es-PE'};
+  try { return normalizedQuote(); } finally { window.TUPLUS_I18N=i18n; }
+}
 // Instantánea compartida por el resumen y el PDF; utiliza los cálculos existentes.
 function normalizedQuote(){
   const disc=discountInfo(), base=Math.max(0, subtotal()-disc.amount);
+  const p=project(), pend=pending(), now=new Date();
+  const lima=options=>new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',...options}).format(now);
   return {
-    service:project().label, project:state.project, plan:tierNames[state.tier], scope:tierCfg().scope,
+    service:project().label, project:state.project, plan:p.custom?"":tierNames[state.tier], scope:tierCfg().scope,
     client:$("#nombre").value.trim(), company:$("#empresa").value.trim(),
     email:$("#email").value.trim(), phone:$("#telefono").value.trim(),
+    country:countries.name(state.country), message:$("#mensajeCliente").value.trim(),
     currency:state.currency, rows:summaryRows(), totalPen:grandTotal(), total:money(grandTotal()),
+    lines:quoteLines(), subtotal:money(subtotal()),
+    discount:disc.amount?{label:disc.label, amount:money(disc.amount)}:null,
+    specs:[
+      `${state.pages} ${unitName(state.pages)} (${tierCfg().included} incluidas en el nivel)`,
+      ...(p.products?[`${productCount()} productos (${tierCfg().products} incluidos)`]:[]),
+      state.contentPro?"Contenido profesional":"Contenido entregado por el cliente",
+      `Diseño: ${designs[state.design].label}${state.motion?" con Premium motion":""}`,
+      `Funciones: ${[...state.features].map(k=>featureInfo(k).label).join(', ')||'sin adicionales'}`,
+      `Soporte: ${supports[state.support].label}`,
+    ],
+    note:{ecommerce:'Incluye carrito, proceso de compra y una pasarela estándar. Los cargos y requisitos del proveedor se confirman por separado.',
+      webapp:'Desarrollo a medida; módulos, infraestructura y suscripciones sujetos al alcance acordado.',
+      catalog:'Compra y pago online sujetos a las opciones seleccionadas y a la confirmación del alcance.'}[state.project]||'',
+    rush:rushDays()?daysAhead():'', normalDelivery:deliveryDays(0),
+    pendingRows:pend.items.map(i=>[i.label, i.range[1]==null?`Desde ${money(withTax(i.range[0]))}`:`${money(withTax(i.range[0]))} — ${money(withTax(i.range[1]))}`]),
+    rate:state.currency==='PEN'?'':`Cambio de referencia: 1 USD = ${fx.rates[state.currency==='USD'?'PEN':state.currency].rate} ${state.currency==='USD'?'PEN':state.currency} (${fx.rates[state.currency==='USD'?'PEN':state.currency].date}). Los importes convertidos se redondean; el total puede diferir en unidades de la suma de los conceptos.`,
+    time:lima({hour:'2-digit',minute:'2-digit',hour12:false}).replace(/\D/g,''),
+    whatsapp:WHATSAPP_NUMBER,
     base:money(base), tax:state.tax ? money(grandTotal()-base) : null,
-    delivery:deliveryDays(), pending:pending(), recurring:recurring(),
+    delivery:deliveryDays(), pending:pend, recurring:recurring(),
     support:supports[state.support].monthly>0, hosting:state.hosting,
     date:new Intl.DateTimeFormat('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date()),
     format:money, taxAmount:withTax
@@ -456,7 +485,10 @@ function renderSummary(){
 const line=([a,b],cls="")=>`<div class="summary-line${cls}"><span>${esc(t(a))}</span><strong>${esc(t(b))}</strong></div>`;
 let html=quote.rows.map(r=>line(r)).join("");
 if(state.motion){
-    html+=`<div class="summary-sub">${t("Premium Motion: el estimado incluye S/1,200. El precio final puede llegar a S/2,000 según las interacciones y el alcance aprobado.")}</div>`;
+    let note=t("Premium Motion: el estimado incluye S/1,200. El precio final puede llegar a S/2,000 según las interacciones y el alcance aprobado.");
+    // El texto trae los importes en soles: en otra moneda se muestran convertidos.
+    if(state.currency!=="PEN") motionOption.range.forEach(pen=>{ note=note.replace(new RegExp(`S/\\s?${String(pen)[0]}[\\s.,\u00a0\u202f]?${String(pen).slice(1)}`),money(pen)); });
+    html+=`<div class="summary-sub">${esc(note)}</div>`;
   }
   if(pend.items.length){
     html+=`<div class="summary-sub">${t("Por confirmar tras diagnóstico")}</div>`;
@@ -501,10 +533,10 @@ function quoteText(forWhatsapp=false){
     line(project().unit==='section'?'Secciones':'Páginas',`${state.pages} (${tierCfg().included} ${t('incluidas')})`),
     ...(project().products?[line('Productos',`${productCount()} (${tierCfg().products} ${t('incluidos')})`)]:[]),
     line('Contenido profesional',t(state.contentPro?'Sí':'No')),line('Funciones',selected),
-    line('Diseño',t(designs[state.design].label)),...(state.motion?[['Premium motion',`${money(1200)} — ${money(2000)} según alcance`]]:[]),line('Soporte',t(supports[state.support].label)),
-    line('Entrega prioritaria',state.rush?`+${money(rushCost())}`:t('No')),
+    line('Diseño',t(designs[state.design].label)),...(state.motion?[line(motionOption.label,`${money(motionOption.range[0])} — ${money(motionOption.range[1])}`)]:[]),line('Soporte',t(supports[state.support].label)),
+    line('Entrega prioritaria',rushDays()?`${daysAhead()} · +${money(rushCost())}`:t('No')),
     line('Garantía', '30 días incluida · defectos del alcance aprobado'),
-    line('Hosting y dominio básico', state.hosting ? 'Seleccionado; registro del dominio al costo del proveedor' : 'No seleccionado'),
+    ...(offersHosting()?[line('Hosting y dominio básico', state.hosting ? 'Seleccionado; registro del dominio al costo del proveedor' : 'No seleccionado')]:[]),
     line('IGV',t(state.tax?'CON IGV':'SIN IGV')),line('Entrega estimada',deliveryDays()),
     ...(discountInfo().amount?[line('Descuento · '+discountInfo().label,'−'+money(discountInfo().amount))]:[]),'',
     line('Cambio de referencia',`1 USD = ${fx.rates[state.currency].rate} ${state.currency} (${fx.rates[state.currency].date})`),
@@ -518,19 +550,18 @@ function quoteText(forWhatsapp=false){
     t('La cifra es orientativa y se confirma al validar el alcance final.')
   ].join('\n');
 }
-function whatsappMessage(){
-  const nombre = $("#nombre").value.trim();
-  const proyecto = catalog[state.project].label;
-  const total = money(grandTotal());
+// Mensaje corto que acompaña al PDF: el detalle va en el archivo adjunto.
+function whatsappMessage(file){
+  const line=(label,value)=>`${t(label)}: ${value}`;
   return [
-    `Hola TUPLUS, armé una cotización para ${proyecto}.`,
-    `Inversión estimada: ${total}.`,
-    nombre ? `Soy ${nombre}.` : '',
-    '¿Podemos conversar para afinar el alcance y la propuesta final?'
-  ].filter(Boolean).join('\n');
+    t('Hola TUPLUS, te envío mi cotización en PDF.'),'',
+    line('Tu nombre',$("#nombre").value.trim()),line('Proyecto',t(project().label)),
+    line('INVERSIÓN ESTIMADA',money(grandTotal())),line('Archivo',file)
+  ].join('\n');
 }
-function whatsappUrl(){
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(quoteText(true))}`;
+// Sin PDF (si no se pudo generar), la cotización completa viaja como texto.
+function whatsappUrl(file){
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(file?whatsappMessage(file):quoteText(true))}`;
 }
 function downloadTxt(){
   if(!validateContact()) return;
@@ -552,7 +583,7 @@ function sendToBackend(){
       proyecto:projectLabel(),nivel:project().custom?'':state.tier,paginas:state.pages,productos:productCount(),contenido_pro:state.contentPro,moneda:state.currency,
       total_usd:Math.round(toUsd(grandTotal())*100)/100,total_pen:grandTotal(),total_mostrado:money(grandTotal()),
       pais:state.country,consentimiento:$("#consentimiento").checked,cambio:`${fx.rates[state.currency].rate} (${fx.rates[state.currency].date})`,funciones:[...state.features],diseno:designs[state.design].label,premium_motion:state.motion,soporte:supports[state.support].label,
-      prioritaria:state.rush,cloud:state.hosting,igv:state.tax,total:Math.round(toUsd(grandTotal())*100)/100,notas:`Empresa: ${$("#empresa").value.trim()} | País: ${countries.name(state.country)} (${state.country}) | ${$("#mensajeCliente").value.trim()}`,
+      prioritaria:rushDays()>0,dias_prioridad:rushDays(),cloud:state.hosting,igv:state.tax,total:Math.round(toUsd(grandTotal())*100)/100,notas:`Empresa: ${$("#empresa").value.trim()} | País: ${countries.name(state.country)} (${state.country}) | ${$("#mensajeCliente").value.trim()}`,
       // Claves para que el servidor recalcule el precio con su propio tarifario (no confía en los totales).
       proyecto_clave:state.project,diseno_clave:state.design,soporte_clave:state.support,blocks20:state.blocks20,blocks50:state.blocks50,
       cupon:promo.coupon?promo.coupon.codigo:'',descuento:disc.amount,campana:disc.origin==='campana'?disc.label:''
@@ -573,15 +604,16 @@ function sendToBackend(){
   }catch{ return Promise.resolve(false); }
 }
 $("#quoteForm").addEventListener("submit",e=>e.preventDefault());
+$("#quoteForm").reset();
 for(const code of Object.keys(currencyMeta)){
  const option=document.createElement('option');option.value=code;option.textContent=`${code} · ${fx.name(code)}`;$("#currencySelect").append(option);
 }
 for(const id of ['countrySelect','pais']){
  const select=$('#'+id);
  for(const code of countries.codes){const option=document.createElement('option');option.value=code;option.textContent=countries.name(code);select.append(option);}
- select.addEventListener('change',e=>{setCountry(e.target.value);save();sync();renderProgress()});
+ select.addEventListener('change',e=>{setCountry(e.target.value);sync();renderProgress()});
 }
-load(); sync(); renderProgress();
+sync(); renderProgress();
 // Consultar como máximo una vez por día de Lima tras una actualización exitosa.
 async function refreshDailyRates(){
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -594,7 +626,7 @@ async function refreshDailyRates(){
 refreshDailyRates();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshDailyRates();});
 setInterval(()=>{if(!document.hidden) refreshDailyRates();},60*60*1000);
-$("#currencySelect").addEventListener('change',e=>{state.currency=e.target.value;state.currencyManual=true;save();sync();renderProgress()});
+$("#currencySelect").addEventListener('change',e=>{state.currency=e.target.value;state.currencyManual=true;sync();renderProgress()});
 $("#refreshRates").addEventListener('click',async e=>{
   const button=e.currentTarget;button.disabled=true;button.setAttribute('aria-busy','true');
   const updated=await fx.refresh();sync();renderProgress();
@@ -628,22 +660,22 @@ projectCards.forEach(el=>el.addEventListener("click",()=>{
   }
   el.setAttribute("aria-expanded",String(!expanded));
   features.hidden=expanded;
-  setProject(el.dataset.key);save();sync();renderProgress();
+  setProject(el.dataset.key);sync();renderProgress();
 }));
-$("#tierOptions").addEventListener("click",e=>{const b=e.target.closest("[data-tier]");if(!b)return;setTier(b.dataset.tier);save();sync();$(`#tierOptions [data-tier="${state.tier}"]`)?.focus();});
+$("#tierOptions").addEventListener("click",e=>{const b=e.target.closest("[data-tier]");if(!b)return;setTier(b.dataset.tier);sync();$(`#tierOptions [data-tier="${state.tier}"]`)?.focus();});
 $("#tierOptions").addEventListener("keydown",e=>{
   // Flechas para moverse entre niveles, como un grupo de radios.
   const i=TIERS.indexOf(state.tier), step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
   if(!step||project().custom)return; e.preventDefault();
-  setTier(TIERS[(i+step+TIERS.length)%TIERS.length]);save();sync();$(`#tierOptions [data-tier="${state.tier}"]`)?.focus();
+  setTier(TIERS[(i+step+TIERS.length)%TIERS.length]);sync();$(`#tierOptions [data-tier="${state.tier}"]`)?.focus();
 });
-$("#pagesRange").addEventListener("input",e=>{state.pages=Number(e.target.value);save();sync();});
+$("#pagesRange").addEventListener("input",e=>{state.pages=Number(e.target.value);sync();});
 $$(".stepper[data-block]").forEach(row=>row.addEventListener("click",e=>{
   const b=e.target.closest("[data-delta]"); if(!b)return;
-  const key=row.dataset.block; state[key]=clampBlocks(state[key]+Number(b.dataset.delta)); save(); sync();
+  const key=row.dataset.block; state[key]=clampBlocks(state[key]+Number(b.dataset.delta)); sync();
 }));
-$$(".toggle-card").forEach(el=>el.addEventListener("click",()=>{state.contentPro=el.dataset.toggle==="contentPro";save();sync();}));
-$$(".feature-select").forEach(el=>el.addEventListener("click",()=>{const k=el.dataset.feature; if(includedFeature(k))return; state.features.has(k)?state.features.delete(k):state.features.add(k); save(); sync();}));
+$$(".toggle-card").forEach(el=>el.addEventListener("click",()=>{state.contentPro=el.dataset.toggle==="contentPro";sync();}));
+$$(".feature-select").forEach(el=>el.addEventListener("click",()=>{const k=el.dataset.feature; if(includedFeature(k))return; state.features.has(k)?state.features.delete(k):state.features.add(k); sync();}));
 // ===== Panel de detalle de Funciones (escritorio): se actualiza al pasar el mouse, enfocar o hacer clic =====
 var paneKey;
 const paneMQ=window.matchMedia?window.matchMedia("(min-width: 901px)"):{matches:false};
@@ -707,24 +739,32 @@ featureDetails.forEach(detail=>detail.addEventListener("toggle",()=>{
   requestAnimationFrame(()=>{placeFeatureMore(detail);setTimeout(()=>{if(detail.open)placeFeatureMore(detail);},480);});
 }));
 window.addEventListener("resize",()=>featureDetails.forEach(d=>{if(d.open)placeFeatureMore(d);}));
-$$(".radio-card[data-design]").forEach(el=>el.addEventListener("click",()=>{state.design=el.dataset.design;save();sync();}));
-$("#motionAddon")?.addEventListener("click",()=>{state.motion=!state.motion;save();sync();});
-$$(".radio-card[data-support]").forEach(el=>el.addEventListener("click",()=>{state.support=el.dataset.support;save();sync();}));
-$("#rushToggle").addEventListener("click",()=>{state.rush=!state.rush;save();sync();});
-$("#hostingToggle").addEventListener("click",()=>{state.hosting=!state.hosting;save();sync();});
-$("#taxToggle").addEventListener("click",()=>{state.tax=!state.tax;save();sync();});
+$$(".radio-card[data-design]").forEach(el=>el.addEventListener("click",()=>{state.design=el.dataset.design;sync();}));
+$("#motionAddon")?.addEventListener("click",()=>{state.motion=!state.motion;sync();});
+$$(".radio-card[data-support]").forEach(el=>el.addEventListener("click",()=>{state.support=el.dataset.support;sync();}));
+$("#rushRange").addEventListener("input",e=>{state.rushDays=Number(e.target.value);sync();});
+$("#hostingToggle").addEventListener("click",()=>{state.hosting=offersHosting()&&!state.hosting;sync();});
+$("#taxToggle").addEventListener("click",()=>{state.tax=!state.tax;sync();});
 $$(".step").forEach(el=>el.addEventListener("click",()=>go(Number(el.dataset.step))));
 $("#nextBtn").addEventListener("click",()=>{if(state.step<5){reached=Math.max(reached,state.step+1);go(state.step+1);}else go(1);});
 $("#backBtn").addEventListener("click",()=>go(state.step-1));
 ["nombre","empresa","pais","email","telefono"].forEach(id=>{$("#"+id).addEventListener("input",renderPercent);$("#"+id).addEventListener("change",renderPercent);});
-$("#whatsappBtn").addEventListener("click",async()=>{
-  if(!validateContact(true))return;
+const whatsappButton=$("#whatsappBtn");
+whatsappButton.addEventListener("click",async()=>{
+  if(whatsappButton.disabled||!validateContact(true))return;
+  whatsappButton.disabled=true;
   const win=window.open("","_blank"); // se abre dentro del clic para que el navegador no lo bloquee
   toast("Guardando tu cotización...");
-  const saved=await sendToBackend();
-  const url=whatsappUrl();
-  if(win){win.opener=null;win.location.href=url;}else{window.location.href=url;}
-  if(saved!==false) toast("Abriendo WhatsApp con tu cotización.");
+  // WhatsApp no admite adjuntos por enlace: el PDF se descarga y el cliente lo adjunta en el chat.
+  const pdf=Promise.resolve().then(()=>window.TuplusQuotePdf.download(spanishQuote()))
+    .catch(err=>{console.error("Error al generar PDF:",err); return null;});
+  try {
+    const [saved,file]=await Promise.all([sendToBackend(),pdf]);
+    const url=whatsappUrl(file);
+    if(win){win.opener=null;win.location.href=url;}else{window.location.href=url;}
+    if(!file) toast("No se pudo generar el PDF. La cotización va escrita en el mensaje.");
+    else if(saved!==false) toast("PDF descargado. Adjúntalo en el chat de WhatsApp.");
+  } finally { whatsappButton.disabled=false; }
 });
 const downloadButton=document.getElementById("downloadBtn");
 downloadButton?.addEventListener("click", async () => {
@@ -735,7 +775,7 @@ downloadButton?.addEventListener("click", async () => {
   downloadButton.textContent=t("Generando cotización…");
   try {
     await new Promise(resolve=>setTimeout(resolve,0));
-    await window.TuplusQuotePdf.download(normalizedQuote());
+    await window.TuplusQuotePdf.download(spanishQuote());
     toast("Cotización descargada.");
   } catch(err) {
     console.error("Error al generar PDF:",err);
@@ -743,141 +783,20 @@ downloadButton?.addEventListener("click", async () => {
   } finally { downloadButton.disabled=false; downloadButton.textContent=original; }
 });
 
-(document.getElementById("printBtn") || document.querySelector("#printBtn"))?.addEventListener("click", async () => {
-  try { await window.TuplusQuotePdf?.loadPdfLibrary(); } catch (_) {}
-  const jsPDFClass = window.jspdf ? window.jspdf.jsPDF : window.jsPDF;
-  if (!jsPDFClass) {
-    alert("Error: jsPDF no está cargado.");
-    return;
-  }
-
-  const doc = new jsPDFClass({
-    orientation: "p",
-    unit: "mm",
-    format: "a4"
-  });
-
-  const total = amountIn(grandTotal()); // en la moneda elegida
-  const subtotal = (state.tax ? total / 1.18 : total).toFixed(2);
-  const igv = (total - subtotal).toFixed(2);
-  const moneda = (typeof state !== "undefined" && state?.currency) || "PEN";
-  const numDoc = "F001-" + Math.floor(100000 + Math.random() * 900000);
-
-  
-  doc.setFillColor(15, 23, 42); 
-  doc.rect(0, 0, 210, 28, "F");
-  doc.setFillColor(37, 99, 235); 
-  doc.rect(0, 28, 210, 1.5, "F");
-
-  
-  const logo = await window.TuplusQuotePdf.loadLogo();
-  window.TuplusQuotePdf.drawLogo(doc, logo);
-
-  doc.setTextColor(255, 255, 255).setFont("helvetica", "bold").setFontSize(13);
-  doc.text("TUPLUS SOLUCIONES", 76, 14);
-  doc.setFont("helvetica", "normal").setFontSize(8.5).setTextColor(203, 213, 225);
-  doc.text("Servicios Digitales & Desarrollo de Software", 76, 20);
-
-  
-  const yCard = 37;
-  doc.setFillColor(248, 250, 252); 
-  doc.roundedRect(14, yCard, 182, 25, 2, 2, "F");
-
-  const nombreCliente = document.getElementById("nombre")?.value?.trim() || "Particular";
-  const empresaCliente = document.getElementById("empresa")?.value?.trim() || "—";
-  const fechaHoy = new Date().toLocaleDateString("es-PE");
-
-  doc.setTextColor(15, 23, 42).setFont("helvetica", "bold").setFontSize(9);
-  doc.text(`COMPROBANTE: ${numDoc}`, 20, yCard + 7);
-  doc.text(`FECHA: ${fechaHoy}`, 190, yCard + 7, { align: "right" });
-
-  doc.text("Cliente / Partner:", 20, yCard + 14);
-  doc.setFont("helvetica", "normal").setTextColor(71, 85, 105);
-  doc.text(nombreCliente, 58, yCard + 14);
-
-  doc.setFont("helvetica", "bold").setTextColor(15, 23, 42);
-  doc.text("Empresa / Razón Social:", 20, yCard + 20);
-  doc.setFont("helvetica", "normal").setTextColor(71, 85, 105);
-  doc.text(empresaCliente, 68, yCard + 20);
-
-  
-  let servicio = (typeof catalog !== "undefined" && typeof state !== "undefined" && catalog?.[state?.project]?.label) || "Servicio Web Especializado";
-  if (servicio.toLowerCase().includes("landing")) {
-    servicio = "Diseño y Desarrollo Web";
-  } else if (servicio.toLowerCase().includes("corporativo")) {
-    servicio = "Desarrollo Web - Sitio Corporativo Profesional";
-  }
-
-  let yTable = 68;
-
-  
-  doc.setFillColor(15, 23, 42);
-  doc.rect(14, yTable, 182, 9, "F");
-  doc.setTextColor(255, 255, 255).setFont("helvetica", "bold").setFontSize(9.5);
-  doc.text("Concepto", 18, yTable + 6);
-  doc.text("Cantidad", 120, yTable + 6, { align: "center" });
-  doc.text("Precio", 152, yTable + 6, { align: "right" });
-  doc.text("Total", 192, yTable + 6, { align: "right" });
-
-  
-  yTable += 9;
-  doc.setFillColor(255, 255, 255);
-  doc.rect(14, yTable, 182, 10, "F");
-  doc.setDrawColor(241, 245, 249);
-  doc.line(14, yTable + 10, 196, yTable + 10);
-
-  doc.setTextColor(51, 65, 85).setFont("helvetica", "normal").setFontSize(9);
-  doc.text(servicio, 18, yTable + 6.5);
-  doc.text("1", 120, yTable + 6.5, { align: "center" });
-  doc.text(`${moneda} ${subtotal}`, 152, yTable + 6.5, { align: "right" });
-  doc.text(`${moneda} ${subtotal}`, 192, yTable + 6.5, { align: "right" });
-
- 
-  yTable += 10;
-  doc.setFillColor(255, 255, 255);
-  doc.rect(14, yTable, 182, 10, "F");
-  doc.setTextColor(15, 23, 42).setFont("helvetica", "bold").setFontSize(9.5);
-  doc.text("Subtotal", 18, yTable + 6.5);
-  doc.text(`${moneda} ${subtotal}`, 192, yTable + 6.5, { align: "right" });
-
-  
-  if (state.tax) {
-    yTable += 10;
-    doc.setFillColor(255, 255, 255);
-    doc.rect(14, yTable, 182, 10, "F");
-    doc.setTextColor(15, 23, 42).setFont("helvetica", "bold").setFontSize(9.5);
-    doc.text("IGV (18%)", 18, yTable + 6.5);
-    doc.text(`${moneda} ${igv}`, 192, yTable + 6.5, { align: "right" });
-  }
-
-  
-  yTable += 10;
-  doc.setFillColor(15, 23, 42);
-  doc.rect(14, yTable, 182, 10, "F");
-  doc.setTextColor(255, 255, 255).setFont("helvetica", "bold").setFontSize(9.5);
-  doc.text("TOTAL A PAGAR", 18, yTable + 6.5);
-  doc.text(`${moneda} ${total.toFixed(2)}`, 192, yTable + 6.5, { align: "right" });
-
-  if (!state.tax) {
-    doc.setTextColor(15, 23, 42).setFont("helvetica", "normal").setFontSize(9);
-    doc.text("Precio no incluye IGV", 14, yTable + 16);
-  }
-
-  
-  const terminosY = yTable + (state.tax ? 18 : 22);
-
-  doc.setFillColor(248, 250, 252);
-  doc.roundedRect(14, terminosY, 182, 22, 2, 2, "F");
-
-  doc.setFont("helvetica", "bold").setFontSize(8.5).setTextColor(15, 23, 42);
-  doc.text("Información Adicional:", 18, terminosY + 6);
-
-  doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(100, 116, 139);
-  doc.text("• Gracias por confiar en nosotros para el desarrollo de este proyecto.", 18, terminosY + 11);
-  doc.text("• Para consultas, avances de proyecto o soporte, por WhatsApp.", 18, terminosY + 16);
-
-  
-  window.open(URL.createObjectURL(doc.output("blob")), "_blank");
+const invoiceButton=document.getElementById("printBtn");
+invoiceButton?.addEventListener("click", async () => {
+  if(invoiceButton.disabled) return;
+  if(!$("#nombre").value.trim()){toast("Escribe tu nombre antes de descargar la cotización."); $("#nombre").focus(); return;}
+  invoiceButton.disabled=true;
+  const win=window.open("","_blank"); // se abre dentro del clic para que el navegador no lo bloquee
+  try {
+    const {doc, fileName}=await window.TuplusQuotePdf.proforma(spanishQuote());
+    if(win){win.opener=null; win.location.href=URL.createObjectURL(doc.output("blob"));} else doc.save(fileName);
+  } catch(err) {
+    win?.close();
+    console.error("Error al generar PDF:",err);
+    toast("No se pudo generar el PDF. Inténtalo de nuevo.");
+  } finally { invoiceButton.disabled=false; }
 });
 
 /* ---- Pagos: pasarela y crypto ---- */

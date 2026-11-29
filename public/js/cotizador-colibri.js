@@ -34,15 +34,11 @@
   let lim = { x0: 0, x1: 0, y0: 0, y1: 0 };     // zona por donde puede volar (coordenadas del escenario)
   let tw = null, cur = null, raf = 0, last = 0;
   let ptr = null, inView = false, greeted = false, fitted = false;
-  let resting = false, restAnim = null, lastAct = performance.now(), lastTrail = 0, pendingFit = false, away = false;
+  let resting = false, restAnim = null, lastAct = performance.now(), pendingFit = false, away = false;
 
   const clampT = (x, y) => ({ x: clamp(x, lim.x0, lim.x1), y: clamp(y, lim.y0, lim.y1) });
   const toLocal = (x, y) => ({ x: (x - home.x) / S, y: (y - home.y) / S });
   const stRect = () => stage.getBoundingClientRect();
-  function birdRel() {
-    const st = stRect(), b = img.getBoundingClientRect();
-    return { x: b.left - st.left + b.width / 2, y: b.top - st.top + b.height / 2, w: b.width, h: b.height };
-  }
 
   function render() {
     core.style.setProperty('--xc-x', pos.x.toFixed(2) + 'px');
@@ -114,7 +110,6 @@
       pos.x = lerp(tw.f.x, tw.t.x, e) + (p && p.x || 0);
       pos.y = lerp(tw.f.y, tw.t.y, e) + (p && p.y || 0);
       pos.r = lerp(tw.f.r, tw.t.r, e) + (p && p.r || 0);
-      if (k > .04 && k < .96 && now - lastTrail > 90) { lastTrail = now; trail(); }
       if (k >= 1) { const r = tw.res; tw = null; r(); }
       more = true;
     } else if (!cur && fitted) {                         // libre: sigue el cursor o vuelve a su lugar
@@ -149,20 +144,6 @@
   }
 
   /* ---------- Efectos (conviven con cualquier movimiento) ---------- */
-  function spawnPollen(n, x, y, spread = 70, drop = 26) {
-    if (reduce) return;
-    const f = document.createDocumentFragment();
-    for (let i = 0; i < n; i++) {
-      const p = document.createElement('i'), a = Math.random() * 6.283, d = 14 + Math.random() * spread;
-      p.className = 'xc-pollen';
-      p.style.cssText = `left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--dx:${(Math.cos(a) * d).toFixed(0)}px;--dy:${(Math.sin(a) * d + drop).toFixed(0)}px;--s:${(3 + Math.random() * 4).toFixed(1)}px;--t:${(800 + Math.random() * 700).toFixed(0)}ms`;
-      f.appendChild(p);
-      setTimeout(() => p.remove(), 1600);
-    }
-    stage.appendChild(f);
-  }
-  function trail() { const b = birdRel(); spawnPollen(1, b.x - 8 + Math.random() * 16, b.y + 6 + Math.random() * 10, 14, 8); }
-
   function flutter(ms = 700) {                           // aleteo rápido + destello dorado
     if (reduce || !img.animate) return;
     img.animate([{ transform: 'scaleX(1) skewX(0deg)' }, { transform: 'scaleX(.8) skewX(7deg)' }],
@@ -176,7 +157,6 @@
     flutter(1200);
     await fly({ x: 0, y: 0, r: 0 }, 2000, easeOut, k => ({ y: -Math.sin(k * Math.PI) * 38 * (1 - k * .4), r: Math.sin(k * Math.PI) * 10 }));
     if (c.dead) return;
-    spawnPollen(10, home.x, home.y + bh * .25);
     flutter(500);
   }
 
@@ -197,7 +177,6 @@
       const sh = '0 14px 34px rgba(18,44,61,.35),';
       badge.animate([{ boxShadow: sh + '0 0 24px rgba(225,195,139,.25)' }, { boxShadow: sh + '0 0 46px rgba(255,214,120,.95)' }, { boxShadow: sh + '0 0 24px rgba(225,195,139,.25)' }], { duration: 1000 });
     }
-    spawnPollen(8, t.x, t.y);
     await wait(1100);
     if (c.dead) return;
     await fly({ x: 0, y: 0, r: 0 }, 1100, easeIO);
@@ -209,7 +188,6 @@
     await fly({ r: 360 }, 1500, easeIO, k => ({ x: Math.sin(k * 6.283) * A * .9, y: -(1 - Math.cos(k * 6.283)) * A * .7 }));
     if (c.dead) return;
     pos.r = 0; render();
-    const b = birdRel(); spawnPollen(16, b.x, b.y + bh * .2, 90, 30);
     await wait(450);
     if (c.dead) return;
     await fly({ x: 0, y: 0, r: 0 }, 1000, easeIO);
@@ -284,7 +262,7 @@
     }).observe(live, { childList: true, characterData: true, subtree: true });
   }
 
-  // Cambios de etapa: polen al avanzar; en la última, celebra
+  // Cambios de etapa: aletea al avanzar; en la última, celebra
   const stepsBox = $('.steps'), steps = $$('.step');
   if (stepsBox && steps.length && !reduce) {
     const idx = () => steps.findIndex(s => s.classList.contains('active'));
@@ -292,7 +270,7 @@
     new MutationObserver(() => {
       const i = idx(); if (i < 0 || i === lastStep) return;
       const up = i > lastStep; lastStep = i; wake();
-      if (up && inView) { const b = birdRel(); spawnPollen(14, b.x, b.y + bh * .2); flutter(600); }
+      if (up && inView) flutter(600);
       if (up && i === steps.length - 1) setTimeout(() => { if (inView) request('final', 5, celebrate); celebrateProgressBird(); }, 650);
     }).observe(stepsBox, { attributes: true, subtree: true, attributeFilter: ['class'] });
   }
