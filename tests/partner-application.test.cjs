@@ -16,7 +16,7 @@ for(const file of ['theme.js','config.js','i18n-data.js','partner-translations.j
 const localConfigContext=vm.createContext({window:{location:{hostname:'localhost',origin:'http://localhost:4321'}}});
 vm.runInContext(fs.readFileSync('public/js/config.js','utf8'),localConfigContext);
 assert.equal(localConfigContext.window.TUPLUS_CONFIG.apiUrl,'http://localhost:4321','local development must target the same-origin API proxy');
-assert.equal(localConfigContext.window.TUPLUS_CONFIG.partnersApiUrl,'https://tuplus-partners-api-production.up.railway.app/api','Partners must use its own API even during local development');
+assert.equal(localConfigContext.window.TUPLUS_CONFIG.partnersApiUrl,'https://tuplus-partners-api.onrender.com/api','Partners must use its own API even during local development');
 document.dispatchEvent(new window.Event('DOMContentLoaded'));
 const click=id=>document.querySelector(id).click();
 const shown=()=>document.querySelector('.pa-panel:not([hidden])').getAttribute('data-panel');
@@ -50,12 +50,14 @@ for(const locale of ['es','en','zh','ru','pt','fr','ja','de']){
 }
 console.log('OK: '+combinations+' estados: 8 idiomas × 2 temas × 4 etapas, sin pérdida de datos.');
 async function simulateSubmit(){
+ const plazos=[],temporizador=context.setTimeout;context.setTimeout=(fn,ms)=>{plazos.push(ms);return temporizador(fn,ms)};
  field('confirmed').checked=false;formSubmit();await new Promise(resolve=>setTimeout(resolve,0));assert.equal(requests.length,0,'must not send without consent');
  field('confirmed').checked=true;formSubmit();await new Promise(resolve=>setTimeout(resolve,0));
- assert.equal(requests.length,1);assert.equal(requests[0][0],'https://tuplus-partners-api-production.up.railway.app/api/postulaciones');
+ assert.equal(requests.length,1);assert.equal(requests[0][0],'https://tuplus-partners-api.onrender.com/api/postulaciones');
  assert.equal(requests[0][1].method,'POST');assert.equal(requests[0][1].headers['Content-Type'],'application/json');
  const payload=JSON.parse(requests[0][1].body);
  assert.deepEqual(Object.keys(payload),['fullName','email','phone','profile','company','role','website','country','otherCountry','city','region','sector','experience','clients','solutions','level','hours','start','strategy','goal','confirmed']);
+ assert.ok(plazos.includes(90000),'el plazo debe cubrir el arranque del plan gratuito');
  assert.equal(payload.confirmed,true);assert.equal(payload.clients,4);assert.equal(payload.hours,10);assert.deepEqual(payload.solutions,['web-commerce']);assert.equal(payload.otherCountry,'');
  assert.equal(document.querySelector('#pa-result').hidden,false);assert.equal(document.querySelector('#pa-submit-error').hidden,true);
  click('[data-go="0"]');field('email').value='';formSubmit();assert.equal(shown(),'0');field('email').value='test@example.com';

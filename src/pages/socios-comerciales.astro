@@ -293,7 +293,11 @@ import GlobalAudio from '../components/GlobalAudio.astro';
             <label>Territorio *<select name="territorio_id" required disabled aria-describedby="sc-territorios-status"><option value="">Cargando territorios…</option></select></label>
             <p id="sc-territorios-status" role="status" aria-live="polite"></p>
             <button id="sc-retry" type="button" class="partner-button" hidden>Volver a cargar territorios</button>
-            <label>¿Por qué quieres ser Partner? (opcional)<textarea name="mensaje" rows="4"></textarea></label>
+            <label>Experiencia en ventas a empresas *<select name="experiencia" required><option value="">Selecciona tu experiencia</option><option value="sin_experiencia">Sin experiencia</option><option value="menos_1">Menos de 1 año</option><option value="1_3">1 a 3 años</option><option value="mas_3">Más de 3 años</option></select></label>
+            <label>Horas por semana que puedes dedicar *<select name="disponibilidad" required><option value="">Selecciona tus horas</option><option value="hasta_5">Hasta 5 horas</option><option value="5_10">5 a 10 horas</option><option value="10_20">10 a 20 horas</option><option value="mas_20">Más de 20 horas</option></select></label>
+            <label>¿Por qué quieres ser Partner? (opcional)<textarea name="mensaje" rows="4" maxlength="500"></textarea></label>
+            <label class="sc-check"><input name="privacidad" type="checkbox" required /><span>Acepto el aviso de privacidad para candidatos *</span></label>
+            <label class="sc-check"><input name="terminos" type="checkbox" required /><span>Acepto los términos de la Red de Socios *</span></label>
           </fieldset>
           <button class="partner-button sc-submit-button" type="submit" disabled>Enviar postulación</button>
           <p id="sc-error" role="alert" hidden style="white-space: pre-line"></p>

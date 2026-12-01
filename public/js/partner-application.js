@@ -200,7 +200,7 @@
     finish.disabled = true;
     finishLabel.textContent = t("application.loading");
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 90000);
     try {
       const response = await fetch(url, {
         method: "POST",

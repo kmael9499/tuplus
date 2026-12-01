@@ -239,6 +239,20 @@
     ['Selecciona departamento / región', 'Select department / region', '选择省 / 地区', 'Выберите департамент / регион', 'Selecione departamento / região', 'Sélectionnez un département / une région', '県・地域を選択', 'Departement / Region wählen'],
     ['Selecciona primero la región', 'Select the region first', '请先选择地区', 'Сначала выберите регион', 'Selecione primeiro a região', 'Sélectionnez d’abord la région', '先に地域を選択', 'Zuerst die Region wählen'],
     ['Selecciona primero una región', 'Select a region first', '请先选择一个地区', 'Сначала выберите регион', 'Selecione primeiro uma região', 'Sélectionnez d’abord une région', '先に地域を選択', 'Zuerst eine Region wählen'],
+    ['Experiencia en ventas a empresas *', 'Business-to-business sales experience *', '企业销售经验 *', 'Опыт продаж компаниям *', 'Experiência em vendas para empresas *', 'Expérience de la vente aux entreprises *', '法人営業の経験 *', 'Erfahrung im Vertrieb an Unternehmen *'],
+    ['Selecciona tu experiencia', 'Select your experience', '选择您的经验', 'Выберите свой опыт', 'Selecione sua experiência', 'Sélectionnez votre expérience', '経験を選択してください', 'Wähle deine Erfahrung'],
+    ['Sin experiencia', 'No experience', '无经验', 'Нет опыта', 'Sem experiência', 'Aucune expérience', '経験なし', 'Keine Erfahrung'],
+    ['Menos de 1 año', 'Less than 1 year', '少于 1 年', 'Менее 1 года', 'Menos de 1 ano', 'Moins d’un an', '1年未満', 'Weniger als 1 Jahr'],
+    ['1 a 3 años', '1 to 3 years', '1 至 3 年', 'От 1 до 3 лет', '1 a 3 anos', '1 à 3 ans', '1～3年', '1 bis 3 Jahre'],
+    ['Más de 3 años', 'More than 3 years', '3 年以上', 'Более 3 лет', 'Mais de 3 anos', 'Plus de 3 ans', '3年以上', 'Mehr als 3 Jahre'],
+    ['Horas por semana que puedes dedicar *', 'Hours per week you can commit *', '每周可投入的小时数 *', 'Сколько часов в неделю вы можете уделять *', 'Horas por semana que você pode dedicar *', 'Heures par semaine que vous pouvez consacrer *', '週に取り組める時間 *', 'Stunden pro Woche, die du aufbringen kannst *'],
+    ['Selecciona tus horas', 'Select your hours', '选择小时数', 'Выберите количество часов', 'Selecione suas horas', 'Sélectionnez vos heures', '時間を選択してください', 'Wähle deine Stunden'],
+    ['Hasta 5 horas', 'Up to 5 hours', '最多 5 小时', 'До 5 часов', 'Até 5 horas', 'Jusqu’à 5 heures', '5時間まで', 'Bis zu 5 Stunden'],
+    ['5 a 10 horas', '5 to 10 hours', '5 至 10 小时', 'От 5 до 10 часов', '5 a 10 horas', '5 à 10 heures', '5～10時間', '5 bis 10 Stunden'],
+    ['10 a 20 horas', '10 to 20 hours', '10 至 20 小时', 'От 10 до 20 часов', '10 a 20 horas', '10 à 20 heures', '10～20時間', '10 bis 20 Stunden'],
+    ['Más de 20 horas', 'More than 20 hours', '超过 20 小时', 'Более 20 часов', 'Mais de 20 horas', 'Plus de 20 heures', '20時間以上', 'Mehr als 20 Stunden'],
+    ['Acepto el aviso de privacidad para candidatos *', 'I accept the privacy notice for applicants *', '我接受针对申请人的隐私声明 *', 'Я принимаю уведомление о конфиденциальности для кандидатов *', 'Aceito o aviso de privacidade para candidatos *', 'J’accepte l’avis de confidentialité destiné aux candidats *', '応募者向けプライバシー通知に同意します *', 'Ich akzeptiere den Datenschutzhinweis für Bewerber *'],
+    ['Acepto los términos de la Red de Socios *', 'I accept the terms of the Partner Network *', '我接受合作伙伴网络条款 *', 'Я принимаю условия партнёрской сети *', 'Aceito os termos da Rede de Parceiros *', 'J’accepte les conditions du réseau de partenaires *', 'パートナーネットワークの利用条件に同意します *', 'Ich akzeptiere die Bedingungen des Partnernetzwerks *'],
   ];
   const dictionaries = window.TUPLUS_TRANSLATIONS = window.TUPLUS_TRANSLATIONS || {};
   dictionaries.es = dictionaries.es || {};

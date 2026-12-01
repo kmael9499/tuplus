@@ -14,7 +14,7 @@ const ORIGENES = {
   // APIs que la web consulta con fetch()
   conexion: [
     'https://tuplusadminpanel.onrender.com',                   // ERP: cotizaciones, cupones y descuentos
-    'https://tuplus-partners-api-production.up.railway.app',   // Portal Partners: postulaciones
+    'https://tuplus-partners-api.onrender.com',   // Portal Partners: postulaciones
     'https://api.frankfurter.dev',                             // tipo de cambio de referencia
   ],
   // Banderas de países del cotizador y de la red de socios
