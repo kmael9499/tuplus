@@ -23,7 +23,8 @@ for (const file of fs.readdirSync(base, {recursive: true}).filter(file => file.e
   for (const element of document.querySelectorAll('script[src]')) {
     const src = element.getAttribute('src').split('?')[0];
     if (/(?:translations|i18n-data|partner-territory)\.js$/.test(src)) {
-      vm.runInContext(fs.readFileSync(path.resolve(base, path.dirname(file), src), 'utf8'), context);
+      const script = path.resolve(base, path.dirname(file), src);
+      vm.runInContext(src.endsWith('i18n-data.js') ? require('./helpers/i18n-data.cjs')(path.dirname(script)) : fs.readFileSync(script, 'utf8'), context);
     }
   }
   let extras = {};

@@ -27,7 +27,7 @@ const context = vm.createContext({
   FormData: class {entries() {return Object.entries(fields).map(([name, field]) => [name, field.value]);}}
 });
 for (const file of ['config', 'quote-core', 'i18n-data', 'contact-translations', 'site-translations', 'script']) {
-  vm.runInContext(fs.readFileSync(path.join(base, 'js', file + '.js'), 'utf8'), context);
+  vm.runInContext(file === 'i18n-data' ? require('./helpers/i18n-data.cjs')(path.join(base, 'js')) : fs.readFileSync(path.join(base, 'js', file + '.js'), 'utf8'), context);
 }
 const api = window.TuplusQuote;
 for (const value of ['.nombre@example.com', 'nombre.@example.com', 'a..b@example.com', 'a@-example.com', 'a@example..com', 'a@exam_ple.com']) assert.equal(api.validContact(value), false, value);

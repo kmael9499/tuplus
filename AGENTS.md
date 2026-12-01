@@ -11,7 +11,7 @@ This is an Astro static site deployed under `/tuplus/`. Pages live in `src/pages
 - `npm run build` generates the static site in `dist/`.
 - `npm run preview` serves the built site locally.
 - `npm test` builds the site and runs the configured Node checks.
-- `node scripts/build-i18n-data.js` regenerates translation data after editing `src/i18n/i18n-translations.json`.
+- `node scripts/build-i18n-data.js` regenerates translation data (`public/js/i18n-data.js` and one file per language in `public/js/i18n/`) after editing `src/i18n/i18n-translations.json`.
 
 ## Coding Style and Naming
 

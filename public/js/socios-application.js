@@ -72,7 +72,8 @@
     const payload = {
       nombre: value('nombre'),
       correo: value('correo'),
-      telefono: value('telefono'),
+      // La API solo admite dígitos y un + inicial: se quitan espacios, guiones, puntos y paréntesis
+      telefono: value('telefono').replace(/[\s().-]/g, ''),
       territorioId: Number(select.value),
       experiencia: value('experiencia'),
       disponibilidad: value('disponibilidad'),

@@ -8,7 +8,7 @@ const normalize = (text) => text.trim().replace(/\s+/g, ' ');
 const load = (files) => {
   const context = vm.createContext({ window: {} });
   context.window.window = context.window;
-  for (const file of files) vm.runInContext('var window = this.window;' + fs.readFileSync('public/js/' + file, 'utf8'), context);
+  for (const file of files) vm.runInContext('var window = this.window;' + (file === 'i18n-data.js' ? require('./helpers/i18n-data.cjs')('public/js') : fs.readFileSync('public/js/' + file, 'utf8')), context);
   return context.window.TUPLUS_TRANSLATIONS;
 };
 const textsOf = (document) => {

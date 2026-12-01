@@ -38,7 +38,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   assert.equal(field('mensaje').getAttribute('maxlength'), '500');
   assert.match(field('territorio_id').textContent, /Lima/);
   assert.doesNotMatch(field('territorio_id').textContent, /Cusco/);
-  for (const [name, value] of Object.entries({ nombre: 'Prueba', correo: 'test@example.com', telefono: '999999999', territorio_id: '1', experiencia: '1_3', disponibilidad: '5_10', mensaje: ' Quiero participar ' })) field(name).value = value;
+  for (const [name, value] of Object.entries({ nombre: 'Prueba', correo: 'test@example.com', telefono: '(999) 999-999', territorio_id: '1', experiencia: '1_3', disponibilidad: '5_10', mensaje: ' Quiero participar ' })) field(name).value = value;
   field('privacidad').checked = field('terminos').checked = true;
   const send = () => form.dispatchEvent(new window.Event('submit', { cancelable: true }));
   reply = { status: 202, data: { mensaje: 'Recibimos tu postulación.' } };

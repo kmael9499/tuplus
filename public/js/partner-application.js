@@ -150,7 +150,8 @@
     return {
       fullName: value("fullName"),
       email: value("email"),
-      phone: value("phone"),
+      // La API solo admite dígitos y un + inicial: se quitan espacios, guiones, puntos y paréntesis
+      phone: value("phone").replace(/[\s().-]/g, ""),
       profile: value("profile"),
       company: field("profile").value === "company" ? value("company") : "",
       role: value("role"),
