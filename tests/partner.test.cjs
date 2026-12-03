@@ -65,7 +65,7 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
     "partner-countries.js",
     "partner-public.js",
   ])
-    vm.runInContext(fs.readFileSync(path.join(base, "js", file), "utf8"), ctx);
+    vm.runInContext(file === "i18n-data.js" ? require('./helpers/i18n-data.cjs')(path.join(base, "js")) : fs.readFileSync(path.join(base, "js", file), "utf8"), ctx);
   document.dispatchEvent(new window.Event("DOMContentLoaded"));
   const territoryForm = document.getElementById("pp-territory-form");
   territoryForm
@@ -184,9 +184,9 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
         checks += 5;
       }
       for (const id of Object.keys(data)) {
-        document
-          .querySelector('.pp-globe-country-list [data-country="' + id + '"]')
-          .click();
+        document.dispatchEvent(
+          new window.CustomEvent("tuplus:country-select", { detail: { id } }),
+        );
         await pause();
         assert.equal(
           document.getElementById("pp-country-name").textContent,
@@ -200,7 +200,7 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
         assert.equal(
           document.querySelectorAll('[data-country][aria-pressed="true"]')
             .length,
-          2,
+          1,
         );
         checks += 4;
       }

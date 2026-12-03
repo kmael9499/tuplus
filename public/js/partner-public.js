@@ -101,11 +101,7 @@
     applyFilters();
   }
   buttons.forEach((button) =>
-    button.addEventListener("click", () => {
-      if (button.closest(".pp-globe-country-list"))
-        selectFromGlobe(button.dataset.country);
-      else showCountry(button.dataset.country);
-    }),
+    button.addEventListener("click", () => showCountry(button.dataset.country)),
   );
   document.addEventListener("tuplus:country-select", (event) =>
     selectFromGlobe(event.detail?.id),
@@ -123,7 +119,7 @@
   );
   document.querySelector(".pp-map-tools").hidden = false;
   document
-    .querySelectorAll(".pp-country-list,.pp-globe-country-list")
+    .querySelectorAll(".pp-country-list")
     .forEach((group) =>
       group.addEventListener("keydown", (event) => {
         const options = [...group.querySelectorAll("[data-country]")].filter(

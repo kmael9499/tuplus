@@ -290,10 +290,6 @@
 .partners-page .sc-hero-bottom-edge { position: absolute; right: 0; bottom: 0; left: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,217,156,.48), transparent); }
 
 /* Banda de soluciones: estática y legible, sin animación artificial */
-.partners-page .sc-marquee-band { position: relative; z-index: 1; border-bottom: 1px solid rgba(21,48,62,.08); background: #ebe8df; }
-.partners-page .sc-marquee-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem 1.1rem; min-height: 64px; padding-block: .7rem; color: #59686e; }
-.partners-page .sc-marquee-inner span { font-size: .63rem; font-weight: 850; letter-spacing: .1em; }
-.partners-page .sc-marquee-inner i { color: #b88c3d; font-size: .8rem; font-style: normal; }
 
 /* Soluciones */
 .partners-page .sc-solutions-block { background: var(--sc-paper); }
@@ -519,9 +515,6 @@
   .partners-page .sc-dashboard-caption { max-width: 100%; margin-top: .65rem; }
   .partners-page .sc-dashboard-caption b { font-size: .7rem; }
   .partners-page .sc-dashboard-caption small { font-size: .58rem; }
-  .partners-page .sc-marquee-inner { justify-content: flex-start; gap: .65rem .8rem; min-height: 58px; }
-  .partners-page .sc-marquee-inner span { font-size: .56rem; }
-  .partners-page .sc-marquee-inner i { font-size: .68rem; }
   .partners-page .sc-head h2 { font-size: clamp(1.9rem,8vw,2.6rem); }
   .partners-page .sc-solution-grid { grid-template-columns: 1fr; }
   .partners-page .sc-solution-card,

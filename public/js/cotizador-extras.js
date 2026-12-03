@@ -935,9 +935,17 @@
 
     const want = Array.isArray(c.f) ? c.f : [];
 
-    $$(".feature-card").forEach((b) => {
-      if (b.classList.contains("selected") !== want.includes(b.dataset.feature))
+    // El clic va en el botón interior; las funciones incluidas en el nivel están desactivadas.
+    $$(".feature-select").forEach((b) => {
+      if (!b.disabled && S().features.has(b.dataset.feature) !== want.includes(b.dataset.feature))
         b.click();
+    });
+
+    if (S().motion !== !!c.m) click($("#motionAddon"));
+    ["blocks20", "blocks50"].forEach((key, i) => {
+      const target = Math.max(0, Math.min(10, Math.round(Number(i ? c.b50 : c.b20)) || 0));
+      for (let n = 0; n < 10 && S()[key] !== target; n++)
+        click($(`.stepper[data-block="${key}"] [data-delta="${S()[key] < target ? 1 : -1}"]`));
     });
 
     click(
@@ -946,8 +954,13 @@
     click(q(".radio-card[data-design", c.d));
     click(q(".radio-card[data-support", c.s));
 
+    const rush = $("#rushRange");
+    if (rush) {
+      rush.value = Math.max(0, Math.round(Number(c.rd)) || 0);
+      rush.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
     [
-      ["#rushToggle", c.r],
       ["#hostingToggle", c.h],
       ["#taxToggle", c.x],
     ].forEach(([sel, v]) => {
@@ -966,7 +979,10 @@
       f: [...s.features],
       d: s.design,
       s: s.support,
-      r: +s.rush,
+      rd: s.rushDays,
+      m: +s.motion,
+      b20: s.blocks20,
+      b50: s.blocks50,
       h: +s.hosting,
       c: +s.contentPro,
       x: +s.tax,
@@ -984,7 +1000,7 @@
         f: [],
         d: "clean",
         s: "30",
-        r: 0,
+        rd: 0,
         h: 0,
         c: 0,
       },
@@ -1000,7 +1016,7 @@
         f: ["seo"],
         d: "clean",
         s: "web",
-        r: 0,
+        rd: 0,
         h: 1,
         c: 0,
       },
@@ -1015,7 +1031,7 @@
         f: ["seo", "blog"],
         d: "custom",
         s: "store",
-        r: 0,
+        rd: 0,
         h: 1,
         c: 0,
       },
@@ -1051,6 +1067,7 @@
     const m = /^#q=(.+)$/.exec(location.hash);
     if (!m) return;
 
+    history.replaceState(null, "", location.pathname + location.search);
     try {
       applyConfig(JSON.parse(atob(decodeURIComponent(m[1]))));
     } catch {
@@ -1225,7 +1242,7 @@
     );
 
     $$(
-      ".xd-how-grid li,.xd-faq details,.xd-trust>div,.xd-marquee,.xd-how>h2,.xd-faq>h2,.xd-cta-in",
+      ".xd-how-grid li,.xd-faq details,.xd-trust>div,.xd-how>h2,.xd-faq>h2,.xd-cta-in",
     ).forEach((el, i) => {
       el.classList.add("xd-rise");
       el.style.transitionDelay = (i % 3) * 90 + "ms";
@@ -1278,7 +1295,71 @@
     "Nach oben",
   );
 
-  /* 12. Portada: bandera, monedas rápidas, calculadora, etiqueta de precio, polen y colibrí que te sigue */
+  /* Banderas junto al colibrí. El dólar y el euro muestran los países que usan esa moneda;
+     las demás monedas muestran los países de su zona. */
+  const FLAG_GROUPS = [
+    [["USD"], "US EC PA SV PR"],
+    [["EUR"], "ES FR DE PT IT NL BE IE AT"],
+    [["PEN", "COP", "CLP", "ARS", "BRL", "BOB", "UYU", "PYG"], "PE AR CL CO BR BO EC UY PY VE"],
+    [["MXN", "GTQ", "HNL", "CRC", "DOP"], "MX GT HN SV NI CR PA DO"],
+    [["CAD"], "CA US MX"],
+    [["GBP"], "GB IE FR NL BE ES PT DE"],
+    [["RUB"], "RU BY KZ AM KG"],
+    [["CNY", "JPY"], "CN JP KR IN SG TH VN ID"],
+  ];
+  // w20 es el tamaño más liviano de flagcdn (unos cientos de bytes por bandera).
+  const flagUrl = (code) => `https://flagcdn.com/w20/${code.toLowerCase()}.png`;
+
+  const FLAG_LIFE = 4500; // milisegundos que dura cada aparición
+
+  // Al elegir país o moneda, las banderas salen del colibrí como partículas y luego desaparecen.
+  function initCountryFlags(stage, card) {
+    if (!stage || !card) return () => {};
+    const box = document.createElement("div");
+    box.className = "xd-flags";
+    box.setAttribute("aria-hidden", "true");
+    stage.appendChild(box);
+    let timer = 0;
+    // Cada par es [x, y] entre -1 y 1 desde el centro; alternan lados y dejan libre al colibrí.
+    const SPOTS = [
+      [-0.64, -0.68], [0.72, -0.56], [-0.82, 0.34], [0.86, 0.24], [-0.5, 0.82],
+      [0.56, 0.76], [-1, -0.2], [1, -0.28], [0.34, -0.74], [-0.28, -0.76],
+    ];
+
+    return (currency, country) => {
+      const group = FLAG_GROUPS.find(([list]) => list.includes(currency));
+      const codes = group ? group[1].split(" ") : [country];
+      const w = stage.clientWidth,
+        h = card.offsetTop;
+      const rx = Math.min(w / 2 - 30, 185),
+        ry = Math.max(0, h / 2 - 20);
+      const drift = () =>
+        `${((Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 12)).toFixed(0)}px`;
+
+      box.replaceChildren(
+        ...codes.map((code, i) => {
+          const [x, y] = SPOTS[i % SPOTS.length];
+          const img = document.createElement("img");
+          img.alt = "";
+          img.width = 20;
+          img.height = 14;
+          img.decoding = "async";
+          img.style.cssText = `left:${(w / 2 + x * rx).toFixed(1)}px;top:${(h / 2 + y * ry).toFixed(1)}px;--fx:${(-x * rx).toFixed(0)}px;--fy:${(-y * ry).toFixed(0)}px;--dx:${drift()};--dy:${drift()};--wait:${i * 40}ms;--s:${(0.85 + Math.random() * 0.3).toFixed(2)}`;
+          if (code === country) img.classList.add("on");
+          img.addEventListener("error", () => (img.style.visibility = "hidden"));
+          img.src = flagUrl(code);
+          return img;
+        }),
+      );
+      clearTimeout(timer);
+      timer = setTimeout(
+        () => box.replaceChildren(),
+        FLAG_LIFE + codes.length * 40,
+      );
+    };
+  }
+
+  /* 12. Portada: bandera, monedas rápidas, calculadora, etiqueta de precio, banderas y colibrí que te sigue */
   function initHero() {
     const ctl = $(".currency-control"),
       scene = $(".hummingbird-scene"),
@@ -1331,10 +1412,8 @@
 
       calc = document.createElement("div");
       calc.className = "xd-calc";
-      (copy || ctl).insertAdjacentElement(
-        copy ? "afterend" : "beforeend",
-        calc,
-      );
+      // Encabeza el bloque del tipo de cambio: primero la equivalencia, debajo la tasa.
+      (copy || ctl).prepend(calc);
     }
 
     const fm = cs && cs.closest(".market-field");
@@ -1353,19 +1432,12 @@
     if (scene) {
       badge = document.createElement("div");
       badge.className = "xd-pricebadge";
-      badge.innerHTML = "<small></small><b></b><em></em>";
+      badge.innerHTML =
+        '<small></small><b></b><em></em><span class="xd-days"><small></small><strong></strong></span>';
       (sideBrand || scene).appendChild(badge);
-
-      for (let i = 0; i < 14; i++) {
-        const p = document.createElement("i");
-        p.className = "xd-pollen";
-        p.style.cssText = `--x:${(8 + Math.random() * 84).toFixed(0)}%;--y:${(8 + Math.random() * 84).toFixed(0)}%;--s:${(3 + Math.random() * 4).toFixed(1)}px;--d:${(3 + Math.random() * 4).toFixed(1)}s`;
-        scene.appendChild(p);
-      }
 
       const orb = document.createElement("div");
       orb.className = "xd-orbit2";
-      orb.innerHTML = "<i></i><i></i><i></i>";
       scene.appendChild(orb);
     }
 
@@ -1378,10 +1450,13 @@
           $$("button", fxBox).forEach((b) =>
             b.classList.toggle("on", b.dataset.c === s.currency),
           );
-        if (calc) calc.textContent = "100 USD \u2248 " + fx.format(100, s.currency);
+        if (calc) {
+          calc.textContent = "100 USD \u2248 " + fx.format(100, s.currency);
+          calc.hidden = s.currency === "USD"; // en la moneda base no hay nada que convertir
+        }
 
         if (flag && s.country) {
-          flag.src = `https://flagcdn.com/w40/${String(s.country).toLowerCase()}.png`;
+          flag.src = flagUrl(String(s.country));
           flag.hidden = false;
         }
 
@@ -1390,6 +1465,10 @@
           $("small", badge).textContent = tt("Estimado");
           $("b", badge).textContent = live ? live.textContent : "";
           $("em", badge).textContent = tt(s.tax ? "CON IGV" : "SIN IGV");
+          const days = deliveryDays();
+          $(".xd-days", badge).hidden = !days;
+          $(".xd-days small", badge).textContent = tt("Entrega estimada");
+          $(".xd-days strong", badge).textContent = days;
         }
       } catch {
         /* si cotizador.js cambia, la portada sigue funcionando */
@@ -1409,6 +1488,28 @@
     });
 
     reHero();
+
+    const showFlags = initCountryFlags(stage, ctl);
+    const burst = () => {
+      const s = S();
+      if (s) showFlags(s.currency, s.country);
+    };
+    // setTimeout: espera a que cotizador.js actualice el país y la moneda.
+    [cs, sel].forEach((el) => {
+      if (el) el.addEventListener("change", () => setTimeout(burst, 0));
+    });
+    // Al cargar, las banderas del país preseleccionado salen cuando la portada está a la vista.
+    if (stage && "IntersectionObserver" in window) {
+      const seen = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0].isIntersecting) return;
+          seen.disconnect();
+          setTimeout(burst, 400); // deja que el colibrí y la tarjeta tomen su tamaño
+        },
+        { threshold: 0.15 },
+      );
+      seen.observe(stage);
+    }
 
     const bird = scene && $(".bird-core", scene);
 
@@ -1436,14 +1537,8 @@
     }
   }
 
-  /* 13. Detecta el país del navegador la primera vez (se puede cambiar) */
+  /* 13. Detecta el país del navegador al cargar (se puede cambiar) */
   function initGeo() {
-    try {
-      if (localStorage.getItem("tuplusQuote")) return;
-    } catch {
-      return;
-    }
-
     const cs = $("#countrySelect");
     const m = /-([A-Za-z]{2})$/.exec(
       (navigator.languages && navigator.languages[0]) ||

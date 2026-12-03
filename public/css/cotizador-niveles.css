@@ -9,6 +9,20 @@
 .choice-disclosure{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border:1px solid var(--line);border-radius:8px;color:var(--nv-gold);font-size:22px;line-height:1;transition:transform .2s ease}
 .choice-card[aria-expanded="true"] .choice-disclosure{transform:rotate(90deg)}
 .choice-features[hidden]{display:none}
+/* Hosting solo en la tienda; sin él, la entrega prioritaria usa todo el ancho. */
+.addons-row #hostingToggle[hidden]{display:none}
+.addons-row:has(#hostingToggle[hidden]) .rush-card{grid-column:1/-1}
+/* Entrega prioritaria: barra de días de adelanto */
+.addons-row .rush-card{display:block;min-width:0;padding:14px 16px;border:1px solid rgba(225,195,139,.3);border-radius:14px}
+.rush-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.rush-head b{font-size:14px}
+.rush-head strong{font:700 14px "DM Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rush-card small{display:block;margin-top:4px;font-size:12px;line-height:1.5;opacity:.82}
+.addons-row .rush-card input{display:block;height:6px;margin:18px 0 10px;cursor:pointer;background:linear-gradient(90deg,#e1c38b var(--fill,0%),#456070 var(--fill,0%))}
+.rush-card input:focus-visible{outline:2px solid #e1c38b;outline-offset:6px}
+.rush-scale{display:flex;justify-content:space-between;gap:12px;font-size:11px;opacity:.75}
+.rush-result{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(225,195,139,.25);font-size:12px}
+.rush-result b{font-variant-numeric:tabular-nums}
 
 /* Nivel */
 .tier-block{margin-top:4px;margin-bottom:22px}
@@ -66,3 +80,21 @@
   .included-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){.stepper-ctrl button{transition:none}}
+.wa-hint{grid-column:1/-1;flex-basis:100%;margin:0;font-size:.82rem;line-height:1.45;text-align:center;opacity:.8}
+/* Portada: país, moneda y tipo de cambio */
+body .currency-control .market-field label{margin-bottom:6px;font-size:13px;font-weight:700;color:var(--page-ink)}
+body .currency-control .country-hint{grid-column:1/-1;margin:0;font-size:12px;line-height:1.45;color:var(--page-muted)}
+body .currency-control .xd-fx{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+body .currency-control .xd-fx button{min-height:40px;padding:0;border-radius:10px;font-size:12px;font-variant-numeric:tabular-nums;transition:border-color .16s ease,background-color .16s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+body .currency-control .xd-fx button.on{box-shadow:0 4px 10px -4px rgba(214,172,95,.55)}
+body .currency-control .xd-fx button:hover{transform:none}
+body .currency-control .xd-fx button:active{transform:scale(.97)}
+body .currency-control .xd-fx button:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+body .currency-control .currency-copy{grid-column:1/-1;display:grid!important;gap:2px;width:100%;margin:8px 0 0;padding:12px 14px;border-radius:12px;background:rgba(214,172,95,.11);border:1px solid rgba(214,172,95,.32);text-align:left}
+body .currency-control .currency-copy b{display:none}
+body .currency-control .currency-copy .xd-calc{margin:0;padding:0;border:0;background:none;font:800 20px/1.25 "Manrope",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold-ink)}
+body .currency-control .currency-copy .xd-calc[hidden]{display:none}
+body .currency-control .currency-copy small{font:500 12px/1.5 "Manrope",system-ui,sans-serif!important;font-variant-numeric:tabular-nums;color:var(--page-muted)}
+body .currency-control .rate-actions{grid-column:1/-1;font-size:11.5px}
+body .currency-control .rate-actions button{min-height:32px;font-weight:700}
+@media (prefers-reduced-motion:reduce){body .currency-control .xd-fx button{transition:none}}

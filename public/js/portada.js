@@ -1,5 +1,5 @@
 /* Galería de las cinco soluciones: un panel abierto y los demás como franjas.
-   Avanza sola (con barra de progreso), se abre al pasar el ratón o al tocar,
+   Avanza sola, se abre al pasar el ratón o al tocar,
    y la imagen del panel abierto sigue suavemente al puntero.
    Sin JavaScript, portada.css muestra las cinco soluciones como tarjetas. */
 (() => {
@@ -9,11 +9,10 @@
   const panels = [...gallery.querySelectorAll('.sv-panel')];
   const counter = document.querySelector('.sv-count b');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const DELAY = 6000;
+  const DELAY = 2500;
   let current = 0, timer = 0, intent = 0, hovering = false, focused = false, visible = false;
 
   gallery.classList.add('is-ready');
-  gallery.style.setProperty('--sv-delay', DELAY + 'ms');
 
   function activate(index) {
     index = (index + panels.length) % panels.length;
@@ -36,16 +35,13 @@
   function schedule() {
     clearTimeout(timer);
     const run = !reduce.matches && visible && !hovering && !focused && !document.hidden;
-    gallery.classList.remove('is-playing');
-    if (!run) return;
-    void gallery.offsetWidth; // reinicia la barra de progreso
-    gallery.classList.add('is-playing');
-    timer = setTimeout(() => activate(current + 1), DELAY);
+    if (run) timer = setTimeout(() => activate(current + 1), DELAY);
   }
 
   panels.forEach((panel, index) => {
     const tab = panel.querySelector('.sv-tab');
-    tab.addEventListener('click', () => activate(index));
+    // El primer toque sobre una franja solo la abre; no debe llegar al clic de la tarjeta.
+    tab.addEventListener('click', event => { event.stopPropagation(); activate(index); });
     // Cerrado, un clic lo abre; abierto, toda la tarjeta lleva a la página de esa solución.
     panel.addEventListener('click', event => {
       if (event.target.closest('a')) return;

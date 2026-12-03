@@ -1,0 +1,22 @@
+/* Socios Comerciales: portada con el mismo lenguaje que el inicio (redesign.css + hero-equipos.css). */
+.socios-hero .ux-promises { font-size: 12px; gap: 10px 20px; }
+.socios-hero .ux-promises b { font-weight: 700; color: var(--ux-ink); }
+.socios-hero .ux-promises small { font-size: inherit; }
+/* Las capturas del portal son claras: barra de estado blanca en el celular. */
+.socios-hero .hv-screen[data-bar="light"], .socios-hero .hv-screen[data-bar="light"] .hv-status { background: #fff; color: #0b192c; }
+
+/* Títulos y botones de toda la página como en el inicio: dorado liso, letras juntas y botones redondos. */
+:root body.partners-page main .socios-hero h1 { letter-spacing: -.065em; line-height: 1.02; }
+:root body.partners-page main h2 { letter-spacing: -.04em; }
+html:root body.partners-page main :is(h1, h2) em {
+  background: none;
+  color: #886524;
+  -webkit-text-fill-color: currentColor;
+}
+html[data-theme="dark"]:root body.partners-page main :is(h1, h2) em { color: #d5b97f; }
+:root body.partners-page main :is(.sc-req-cta, .sc-submit-button) { border-radius: 999px; }
+
+/* Soluciones: el encabezado con las mismas medidas que en el inicio. */
+:root body.partners-page main#contenido .sv-section h2 { font-size: clamp(2rem, 3.25vw, 3rem); line-height: 1.17; }
+.partners-page main .sv-section h2 em { display: block; font-size: inherit; }
+.partners-page main .sv-section .eyebrow { font-size: 1rem; letter-spacing: .17em; }

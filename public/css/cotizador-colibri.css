@@ -24,20 +24,14 @@
 .currency-control .currency-copy b{display:block;margin:6px 0 0;font:700 12.5px/1.35 "Manrope",system-ui,sans-serif;letter-spacing:.01em}
 .currency-control .xd-calc{margin-top:6px}
 
-/* ===== 4. Polen dorado ===== */
-.xc-pollen{position:absolute;z-index:7;width:var(--s,4px);height:var(--s,4px);margin:-2px 0 0 -2px;border-radius:50%;background:#ffd36b;box-shadow:0 0 10px #ffc83d;opacity:.95;pointer-events:none;animation:xc-pol var(--t,1000ms) cubic-bezier(.2,.7,.3,1) forwards}
-@keyframes xc-pol{to{transform:translate(var(--dx,0px),var(--dy,24px)) scale(.25);opacity:0}}
-
-/* ===== 5. El botón de WhatsApp flotante se hace compacto mientras ves la tarjeta (ya no la tapa) ===== */
+/* ===== 4. El botón de WhatsApp flotante se hace compacto mientras ves la tarjeta (ya no la tapa) ===== */
 body.xc-wa-compact .floating-whatsapp{width:50px;height:50px;padding:0!important;gap:0;border-radius:50%;justify-content:center}
 body.xc-wa-compact .floating-whatsapp span:not(.wa-symbol),body.xc-wa-compact .floating-whatsapp i{display:none}
 
-/* ===== 6. Movimiento reducido y para imprimir ===== */
+/* ===== 5. Movimiento reducido y para imprimir ===== */
 @media(prefers-reduced-motion:reduce){
   .hero-stage .hummingbird-scene .bird-core::before{animation:none}
-  .xc-pollen{display:none}
 }
-@media print{.xc-pollen{display:none!important}}
 
 
 /* ===== Estimado en la parte superior del panel lateral ===== */
@@ -46,4 +40,9 @@ body.xc-wa-compact .floating-whatsapp span:not(.wa-symbol),body.xc-wa-compact .f
 .xd-side .side-brand>.xd-pricebadge b{font-size:17px}
 .xd-side .side-brand>.xd-pricebadge small{font-size:8px}
 .xd-side .side-brand>.xd-pricebadge em{font-size:8px}
+/* Plazo de creación, debajo del estimado */
+.xd-pricebadge .xd-days{display:block;margin-top:5px;padding-top:7px;border-top:1px solid rgba(225,195,139,.35)}
+.xd-pricebadge .xd-days[hidden]{display:none}
+.xd-pricebadge .xd-days strong{display:block;margin-top:2px;font:700 12px "DM Mono",monospace;white-space:nowrap;color:#f6e0ae}
+.xd-side .side-brand>.xd-pricebadge .xd-days small{font-size:8px}
 .xd-side .side-mini{display:none!important}

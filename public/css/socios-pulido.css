@@ -974,32 +974,6 @@ html { scroll-padding-top: 96px; }
   60% { box-shadow: 0 8px 18px rgba(184, 137, 58, .15), 0 0 0 12px rgba(195, 154, 75, 0); }
 }
 
-/* ===== Cinta de soluciones en movimiento ===== */
-.partners-page .sc-marquee-inner.is-moving {
-  overflow: hidden;
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  gap: 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.partners-page .sc-marquee-track {
-  display: flex;
-  flex: none;
-  width: max-content;
-  animation: sc-marquee 36s linear infinite;
-}
-.partners-page .sc-marquee-set {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 1.4rem;
-  padding-right: 1.4rem;
-}
-.partners-page .sc-marquee-set span { white-space: nowrap; }
-.partners-page .sc-marquee-band:hover .sc-marquee-track { animation-play-state: paused; }
-@keyframes sc-marquee { to { transform: translateX(-50%); } }
-
 /* ===== Fondo con puntitos dorados ===== */
 .partners-page .sc-solutions-block,
 .partners-page .sc-apply-block {

@@ -1,7 +1,6 @@
 ---
 import NavigationStyles from "../components/NavigationStyles.astro";
 import SiteFooter from '../components/SiteFooter.astro';
-import ColibriVuelo from '../components/ColibriVuelo.astro';
 import WhatsAppFlotante from '../components/WhatsAppFlotante.astro';
 import GlobalAudio from '../components/GlobalAudio.astro';
 ---
@@ -62,7 +61,6 @@ import GlobalAudio from '../components/GlobalAudio.astro';
 <script is:inline defer src="js/navigation.js?v=20261107-3"></script>
 </head>
   <body class="partners-page partner-public">
-    <ColibriVuelo />
     <svg
       aria-hidden="true"
       focusable="false"
@@ -138,7 +136,6 @@ import GlobalAudio from '../components/GlobalAudio.astro';
             ><span data-i18n="partner.application">Conocer la postulación</span>
             <span aria-hidden="true">↗</span></a
           >
-        <a href="https://tuplus-partners-portal.vercel.app/acceso">Acceso Partners</a>
 </nav>
         <label class="language-picker" translate="no"
           ><span class="sr-only">Idioma del sitio</span
@@ -339,33 +336,6 @@ import GlobalAudio from '../components/GlobalAudio.astro';
                 desde la lista.
               </p>
             </div>
-            <div
-              class="pp-globe-country-list"
-              role="group"
-              aria-label="TUPLUS en el mundo"
-            >
-              <button type="button" data-country="PE" aria-pressed="true">
-                <span class="pp-country-code" translate="no">PE</span
-                ><span data-i18n="partner.countryPE">Perú</span></button
-              ><button type="button" data-country="PT" aria-pressed="false">
-                <span class="pp-country-code" translate="no">PT</span
-                ><span data-i18n="partner.countryPT">Portugal</span></button
-              ><button type="button" data-country="ES" aria-pressed="false">
-                <span class="pp-country-code" translate="no">ES</span
-                ><span data-i18n="partner.countryES">España</span></button
-              ><button type="button" data-country="JP" aria-pressed="false">
-                <span class="pp-country-code" translate="no">JP</span
-                ><span data-i18n="partner.countryJP">Japón</span></button
-              ><button type="button" data-country="US" aria-pressed="false">
-                <span class="pp-country-code" translate="no">US</span
-                ><span data-i18n="partner.countryUS"
-                  >Estados Unidos</span
-                ></button
-              ><button type="button" data-country="DE" aria-pressed="false">
-                <span class="pp-country-code" translate="no">DE</span
-                ><span data-i18n="partner.countryDE">Alemania</span>
-              </button>
-            </div>
           </div>
         </div>
       </section>
@@ -400,7 +370,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
             <h2 data-i18n-html="partner.value">Más herramientas <em>para crecer.</em></h2>
           </div>
           <article class="pp-card pp-reveal">
-            <div class="pp-scene pp-scene-chart" aria-hidden="true"><i style="--h:28%;--i:0"></i><i style="--h:42%;--i:1"></i><i style="--h:36%;--i:2"></i><i style="--h:58%;--i:3"></i><i style="--h:72%;--i:4"></i><i style="--h:92%;--i:5"></i><svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path pathLength="1" d="M4 74 22 58l18 8 18-26 18-14 20-20"/></svg></div>
+            <img class="pp-scene" src="imagenes/partner/beneficios/comisiones.webp" alt="" width="1416" height="444" loading="lazy" decoding="async" />
             <svg
               viewBox="0 0 32 32"
               fill="none"
@@ -416,7 +386,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
             </p>
           </article>
           <article class="pp-card pp-reveal">
-            <div class="pp-scene pp-scene-course" aria-hidden="true"><span style="--i:0;--w:1"><b><svg viewBox="0 0 12 12"><path d="m2 6.500 2.700 2.700L10 3.500"/></svg></b><u></u></span><span style="--i:1;--w:0.8"><b><svg viewBox="0 0 12 12"><path d="m2 6.500 2.700 2.700L10 3.500"/></svg></b><u></u></span><span style="--i:2;--w:0.55"><b><svg viewBox="0 0 12 12"><path d="m2 6.500 2.700 2.700L10 3.500"/></svg></b><u></u></span></div>
+            <img class="pp-scene" src="imagenes/partner/beneficios/formacion-exclusiva.webp" alt="" width="1092" height="444" loading="lazy" decoding="async" />
             <svg
               viewBox="0 0 32 32"
               fill="none"
@@ -432,7 +402,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
             </p>
           </article>
           <article class="pp-card pp-reveal">
-            <div class="pp-scene pp-scene-chat" aria-hidden="true"><div class="pp-bubble pp-bubble-me"><i></i><i></i></div><span><span class="fq2-avatar"></span><div class="pp-bubble pp-bubble-us"><i></i><i></i></div></span></div>
+            <img class="pp-scene" src="imagenes/partner/beneficios/acompanamiento.webp" alt="" width="1092" height="444" loading="lazy" decoding="async" />
             <svg
               viewBox="0 0 32 32"
               fill="none"
@@ -498,7 +468,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
                   checked
                   aria-labelledby="pp-rank-basic"
                   aria-describedby="pp-rank-basic-description" /></span
-              ><span class="pp-level-scene" aria-hidden="true"><svg viewBox="0 0 300 92" fill="none"><path class="pp-lv-line" d="M150 46l-24 -26"/><path class="pp-lv-line" d="M150 46l24 -26"/><path class="pp-lv-line" d="M150 46l-24 26"/><path class="pp-lv-line" d="M150 46l24 26"/><circle class="pp-lv-leaf" style="--i:0" cx="126" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:1" cx="174" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:2" cx="126" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:3" cx="174" cy="72" r="4"/><circle class="pp-lv-hub" cx="150" cy="46" r="9"/></svg></span><span
+              ><img class="pp-level-scene" src="imagenes/partner/niveles/basico.webp" alt="" width="1032" height="330" loading="lazy" decoding="async" /><span
                 class="pp-level-title"
                 id="pp-rank-basic"
                 data-i18n="partner.basic"
@@ -521,7 +491,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
                   value="advanced"
                   aria-labelledby="pp-rank-advanced"
                   aria-describedby="pp-rank-advanced-description" /></span
-              ><span class="pp-level-scene" aria-hidden="true"><svg viewBox="0 0 300 92" fill="none"><path class="pp-lv-link" d="M105 46H195"/><path class="pp-lv-line" d="M105 46l-24 -26"/><path class="pp-lv-line" d="M105 46l24 -26"/><path class="pp-lv-line" d="M105 46l-24 26"/><path class="pp-lv-line" d="M105 46l24 26"/><path class="pp-lv-line" d="M195 46l-24 -26"/><path class="pp-lv-line" d="M195 46l24 -26"/><path class="pp-lv-line" d="M195 46l-24 26"/><path class="pp-lv-line" d="M195 46l24 26"/><circle class="pp-lv-leaf" style="--i:0" cx="81" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:1" cx="129" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:2" cx="81" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:3" cx="129" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:4" cx="171" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:5" cx="219" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:6" cx="171" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:7" cx="219" cy="72" r="4"/><circle class="pp-lv-hub" cx="105" cy="46" r="9"/><circle class="pp-lv-hub" cx="195" cy="46" r="9"/></svg></span><span
+              ><img class="pp-level-scene" src="imagenes/partner/niveles/avanzado.webp" alt="" width="1032" height="330" loading="lazy" decoding="async" /><span
                 class="pp-level-title"
                 id="pp-rank-advanced"
                 data-i18n="partner.advanced"
@@ -544,7 +514,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
                   value="master"
                   aria-labelledby="pp-rank-master"
                   aria-describedby="pp-rank-master-description" /></span
-              ><span class="pp-level-scene" aria-hidden="true"><svg viewBox="0 0 300 92" fill="none"><path class="pp-lv-link" d="M60 46H150"/><path class="pp-lv-link" d="M150 46H240"/><path class="pp-lv-line" d="M60 46l-24 -26"/><path class="pp-lv-line" d="M60 46l24 -26"/><path class="pp-lv-line" d="M60 46l-24 26"/><path class="pp-lv-line" d="M60 46l24 26"/><path class="pp-lv-line" d="M150 46l-24 -26"/><path class="pp-lv-line" d="M150 46l24 -26"/><path class="pp-lv-line" d="M150 46l-24 26"/><path class="pp-lv-line" d="M150 46l24 26"/><path class="pp-lv-line" d="M240 46l-24 -26"/><path class="pp-lv-line" d="M240 46l24 -26"/><path class="pp-lv-line" d="M240 46l-24 26"/><path class="pp-lv-line" d="M240 46l24 26"/><circle class="pp-lv-leaf" style="--i:0" cx="36" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:1" cx="84" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:2" cx="36" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:3" cx="84" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:4" cx="126" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:5" cx="174" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:6" cx="126" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:7" cx="174" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:8" cx="216" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:9" cx="264" cy="20" r="4"/><circle class="pp-lv-leaf" style="--i:10" cx="216" cy="72" r="4"/><circle class="pp-lv-leaf" style="--i:11" cx="264" cy="72" r="4"/><circle class="pp-lv-hub" cx="60" cy="46" r="9"/><circle class="pp-lv-hub" cx="150" cy="46" r="9"/><circle class="pp-lv-hub" cx="240" cy="46" r="9"/></svg></span><span
+              ><img class="pp-level-scene" src="imagenes/partner/niveles/master.webp" alt="" width="1032" height="330" loading="lazy" decoding="async" /><span
                 class="pp-level-title"
                 id="pp-rank-master"
                 data-i18n="partner.rankMaster"
@@ -877,7 +847,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
           </div>
         </div>
       </section>
-      <section class="section faq-section fq2 pp-fq" id="preguntas">
+      <section class="section faq-section fq2 wa pp-fq" id="preguntas">
         <div class="container faq-grid">
           <div class="fq2-intro">
             <p class="pp-eyebrow">
@@ -892,7 +862,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
               <details open><summary><span data-i18n="partner.q1">¿Necesito experiencia técnica?</span></summary><p data-i18n="partner.a1">La postulación pregunta por tu experiencia comercial y sector. El proyecto no exige una certificación técnica específica.</p></details>
               <details><summary><span data-i18n="partner.q2">¿Hay algún costo de ingreso?</span></summary><p data-i18n="partner.a2">No se ha definido una cuota de ingreso. Cualquier costo deberá informarse antes de aceptar las condiciones.</p></details>
               <details><summary><span data-i18n="partner.q3">¿Cómo paso de Básico a Master?</span></summary><p data-i18n="partner.a3">Los criterios de ascenso y permanencia se definirán en las condiciones del programa. No hay metas automáticas publicadas.</p></details>
-              <details><summary><span data-i18n="partner.q4">¿La postulación ya está habilitada?</span></summary><p data-i18n="partner.a4">El formulario envía la postulación a la API de TUPLUS. Para recibir solicitudes en producción, AdminPanel debe desplegar la ruta correspondiente.</p></details>
+              <details><summary><span data-i18n="partner.q4">¿La postulación ya está habilitada?</span></summary><p data-i18n="partner.a4">Sí. La API de postulaciones está desplegada. El formulario confirma la recepción solo cuando recibe una respuesta exitosa.</p></details>
             </div>
           </div>
         </div>
@@ -1314,7 +1284,7 @@ import GlobalAudio from '../components/GlobalAudio.astro';
             </button>
           </div>
           <p data-i18n="application.privacySubmission">
-            Al enviar, tus respuestas se transmiten al AdminPanel y se almacenan para evaluar la postulación. Los plazos de conservación y demás condiciones están pendientes de revisión antes de publicar.
+            Al enviar, tus respuestas se transmiten a TUPLUS y se almacenan para evaluar la postulación. Los plazos de conservación y demás condiciones están pendientes de revisión antes de publicar.
           </p>
           <a class="pa-privacy" href="privacidad.html"
             >Privacidad y uso del sitio</a

@@ -2,7 +2,7 @@
    El contenido es visible por defecto: solo se oculta lo que aún no está en pantalla. */
 (() => {
   'use strict';
-  const selectors = '.sc-head,.sc-who-panel,.sc-requirements-copy,.sc-req-overview,.sc-req-cta,.fq2-intro,.fq2-panel,.sc-apply-intro,#sc-form,.pa-intro,.pa-sidebar,#partner-form,.pp-steps>li,.pp-section-heading:not(.pp-reveal),.pp-map-panel';
+  const selectors = '.sc-head,.sc-who-panel,.sc-prep-head,.sc-prep-panel,.fq2-intro,.fq2-panel,.sc-apply-intro,#sc-form,.pa-intro,.pa-sidebar,#partner-form,.pp-steps>li,.pp-section-heading:not(.pp-reveal),.pp-map-panel';
   // Las tarjetas que entran juntas lo hacen en cascada.
   document.querySelectorAll('.pp-card,.pp-level,.pp-steps>li').forEach(el => {
     const index = [...el.parentElement.children].filter(item => item.matches('.pp-card,.pp-level,li')).indexOf(el);
@@ -62,14 +62,6 @@
     select();
     place(at);
   }
-  // Portada: banderas en la lista de países. Si no cargan, queda el código del país.
-  document.querySelectorAll('.pp-world-hero .pp-globe-country-list [data-country]').forEach(button => {
-    const code = button.querySelector('.pp-country-code');
-    const flag = new Image();
-    flag.alt = '';
-    flag.addEventListener('load', () => { code.append(flag); code.classList.add('has-flag'); });
-    flag.src = 'https://flagcdn.com/w40/' + button.dataset.country.toLowerCase() + '.png';
-  });
   // Territorios: banderas en las tarjetas y ficha del país elegido junto al globo.
   document.addEventListener('DOMContentLoaded', () => {
     const cards = document.querySelector('.territory-cards');
@@ -132,7 +124,7 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   // Las escenas solo se mueven mientras se ven.
   const live = new IntersectionObserver(entries => entries.forEach(entry => entry.target.classList.toggle('pm-live', entry.isIntersecting)));
-  document.querySelectorAll('.sc-steps-3d,.sc-who-panel,.sc-req-overview,.pp-about-net,.pp-benefits,.pp-level-layout,.pp-req-panel,.pp-world-map,.pp-world-hero,.territory-catalog,.sc-dashboard-preview').forEach(el => live.observe(el));
+  document.querySelectorAll('.sc-steps-3d,.sc-who-panel,.pp-about-net,.pp-benefits,.pp-level-layout,.pp-req-panel,.pp-world-map,.pp-world-hero,.territory-catalog').forEach(el => live.observe(el));
   // Requisitos: los pasos se completan uno tras otro al llegar a ellos.
   const steps = document.querySelector('#requisitos .pp-steps');
   if (steps && steps.getBoundingClientRect().top >= innerHeight) {
@@ -151,7 +143,7 @@
     observer.unobserve(entry.target);
     entry.target.classList.add('pm-drawn');
   }), { rootMargin: '0px 0px -40px 0px' });
-  document.querySelectorAll('.pp-card > svg,.sc-req-card-icon svg').forEach(icon => {
+  document.querySelectorAll('.pp-card > svg').forEach(icon => {
     if (icon.getBoundingClientRect().top < innerHeight) return;
     icon.querySelectorAll('path,circle,rect').forEach(shape => shape.setAttribute('pathLength', '1'));
     icon.classList.add('pm-draw');

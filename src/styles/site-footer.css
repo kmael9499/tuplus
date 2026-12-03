@@ -40,6 +40,55 @@ body footer.site-footer.tuplus-footer {
   object-fit: contain;
   filter: url("#footer-brand-filter");
 }
+.tuplus-footer .tf-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+.tuplus-footer .tf-social-link {
+  display: inline-flex;
+  min-width: 56px;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #c0ccd1;
+  font-size: 10px;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform .2s ease, color .2s ease;
+}
+.tuplus-footer .tf-social-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.tuplus-footer .tf-social-icon svg { width: 21px; height: 21px; }
+.tuplus-footer .tf-social-whatsapp { --tf-social-color: #25d366; }
+.tuplus-footer .tf-social-facebook { --tf-social-color: #65a4ff; }
+.tuplus-footer .tf-social-instagram { --tf-social-color: #f276ae; }
+.tuplus-footer .tf-social-tiktok { --tf-social-color: #69e9e9; }
+.tuplus-footer .tf-social-link:hover,
+.tuplus-footer .tf-social-link:focus-visible {
+  color: var(--tf-social-color);
+  transform: translateY(-3px);
+}
+.tuplus-footer .tf-social-link:hover .tf-social-icon,
+.tuplus-footer .tf-social-link:focus-visible .tf-social-icon {
+  box-shadow: 0 0 12px var(--tf-social-color);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tuplus-footer .tf-social-link { transition: none; }
+  .tuplus-footer .tf-social-link:hover,
+  .tuplus-footer .tf-social-link:focus-visible { transform: none; }
+}
+html[data-motion="off"] .tuplus-footer .tf-social-link { transition: none; }
+html[data-motion="off"] .tuplus-footer .tf-social-link:hover,
+html[data-motion="off"] .tuplus-footer .tf-social-link:focus-visible { transform: none; }
 .tuplus-footer .tf-identity p {
   margin: 20px 0 20px;
   color: #c0ccd1;

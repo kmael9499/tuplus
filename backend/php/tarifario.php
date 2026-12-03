@@ -93,7 +93,16 @@ if ($motion) {
 }
 
   $implementacion = (int)round($suma);
-  $prioritaria = !empty($d['prioritaria']) ? (int)round($implementacion * 0.20) : 0;
+  // Recargo proporcional a los días adelantados (hasta la mitad del plazo). Sin el dato se aplica el máximo.
+  $proporcion = !empty($d['prioritaria']) ? 1 : 0;
+  if ($proporcion && isset($d['dias_prioridad'])) {
+    $plazo = ['landing' => 16, 'website' => 30, 'catalog' => 45, 'ecommerce' => 45, 'webapp' => 15];
+    $tope = intdiv($plazo[$clave], 2);
+    $dias = tuplus_entero($d['dias_prioridad'], 1, $tope);
+    if ($dias === null) throw new InvalidArgumentException('Días de prioridad no válidos');
+    $proporcion = $dias / $tope;
+  }
+  $prioritaria = (int)round($implementacion * (0.20 * $proporcion));
   $subtotal = $implementacion + $prioritaria + $soportes[$soporte];
   $total = !empty($d['igv']) ? (int)round($subtotal * 1.18) : (int)round($subtotal);
 

@@ -12,16 +12,16 @@ for(const el of document.querySelectorAll('input,select,textarea')){
 const storage=new Map();
 const requests=[];let nextResponse={ok:true,status:201},nextFailure=null;
 const context=vm.createContext({history:{},matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},window,document,Node:window.Node,NodeFilter:{SHOW_TEXT:4},MutationObserver:window.MutationObserver,CustomEvent:window.CustomEvent,URLSearchParams,location:{search:"?country=PE&city=Lima&region=Lima"},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},fetch:async(url,options)=>{requests.push([url,options]);if(nextFailure){const err=nextFailure;nextFailure=null;throw err;}return nextResponse;},AbortController,setTimeout,clearTimeout,console});
-for(const file of ['theme.js','config.js','i18n-data.js','partner-translations.js','partner-application-translations.js','partner-territory.js','i18n.js','partner-application.js'])vm.runInContext(fs.readFileSync('public/js/'+file,'utf8'),context);
+for(const file of ['theme.js','config.js','i18n-data.js','partner-translations.js','partner-application-translations.js','partner-territory.js','i18n.js','partner-application.js'])vm.runInContext(file==='i18n-data.js'?require('./helpers/i18n-data.cjs')('public/js'):fs.readFileSync('public/js/'+file,'utf8'),context);
 const localConfigContext=vm.createContext({window:{location:{hostname:'localhost',origin:'http://localhost:4321'}}});
 vm.runInContext(fs.readFileSync('public/js/config.js','utf8'),localConfigContext);
 assert.equal(localConfigContext.window.TUPLUS_CONFIG.apiUrl,'http://localhost:4321','local development must target the same-origin API proxy');
-assert.equal(localConfigContext.window.TUPLUS_CONFIG.partnersApiUrl,'https://tuplus-partners-api-production.up.railway.app/api','Partners must use its own API even during local development');
+assert.equal(localConfigContext.window.TUPLUS_CONFIG.partnersApiUrl,'https://tuplus-partners-api.onrender.com/api','Partners must use its own API even during local development');
 document.dispatchEvent(new window.Event('DOMContentLoaded'));
 const click=id=>document.querySelector(id).click();
 const shown=()=>document.querySelector('.pa-panel:not([hidden])').getAttribute('data-panel');
 assert.equal(field('city').value,'Lima');assert.equal(field('country').value,'PE');assert.equal(field('region').value,'Lima');assert.equal(shown(),'0');click('#pa-next');assert.equal(shown(),'0');
-for(const [n,v] of Object.entries({fullName:'Prueba',email:'test@example.com',phone:'+51 000000000',profile:'company',role:'Ventas'}))field(n).value=v;
+for(const [n,v] of Object.entries({fullName:'Prueba',email:'test@example.com',phone:'+51 (000) 000-000',profile:'company',role:'Ventas'}))field(n).value=v;
 field('profile').dispatchEvent(new window.Event('change',{bubbles:true}));assert.equal(field('company').disabled,false);
 click('#pa-next');assert.equal(shown(),'0');field('company').value='Empresa de prueba';click('#pa-next');assert.equal(shown(),'1');
 for(const [n,v] of Object.entries({country:'other',city:'Ciudad de prueba',sector:'Comercio',experience:'1-3',clients:'4'}))field(n).value=v;
@@ -50,13 +50,15 @@ for(const locale of ['es','en','zh','ru','pt','fr','ja','de']){
 }
 console.log('OK: '+combinations+' estados: 8 idiomas × 2 temas × 4 etapas, sin pérdida de datos.');
 async function simulateSubmit(){
+ const plazos=[],temporizador=context.setTimeout;context.setTimeout=(fn,ms)=>{plazos.push(ms);return temporizador(fn,ms)};
  field('confirmed').checked=false;formSubmit();await new Promise(resolve=>setTimeout(resolve,0));assert.equal(requests.length,0,'must not send without consent');
  field('confirmed').checked=true;formSubmit();await new Promise(resolve=>setTimeout(resolve,0));
- assert.equal(requests.length,1);assert.equal(requests[0][0],'https://tuplus-partners-api-production.up.railway.app/api/postulaciones');
+ assert.equal(requests.length,1);assert.equal(requests[0][0],'https://tuplus-partners-api.onrender.com/api/postulaciones');
  assert.equal(requests[0][1].method,'POST');assert.equal(requests[0][1].headers['Content-Type'],'application/json');
  const payload=JSON.parse(requests[0][1].body);
  assert.deepEqual(Object.keys(payload),['fullName','email','phone','profile','company','role','website','country','otherCountry','city','region','sector','experience','clients','solutions','level','hours','start','strategy','goal','confirmed']);
- assert.equal(payload.confirmed,true);assert.equal(payload.clients,4);assert.equal(payload.hours,10);assert.deepEqual(payload.solutions,['web-commerce']);assert.equal(payload.otherCountry,'');
+ assert.ok(plazos.includes(90000),'el plazo debe cubrir el arranque del plan gratuito');
+ assert.equal(payload.phone,'+51000000000','la API solo admite dígitos, espacios y un + inicial');assert.equal(payload.confirmed,true);assert.equal(payload.clients,4);assert.equal(payload.hours,10);assert.deepEqual(payload.solutions,['web-commerce']);assert.equal(payload.otherCountry,'');
  assert.equal(document.querySelector('#pa-result').hidden,false);assert.equal(document.querySelector('#pa-submit-error').hidden,true);
  click('[data-go="0"]');field('email').value='';formSubmit();assert.equal(shown(),'0');field('email').value='test@example.com';
  for(let i=0;i<3;i++)click('#pa-next');assert.equal(shown(),'3');field('confirmed').checked=true;

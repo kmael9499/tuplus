@@ -25,15 +25,6 @@
   background: rgba(128, 145, 155, .12);
   color: var(--ink);
 }
-.site-header #main-nav > .nav-access {
-  margin-inline-start: 20px;
-  padding-inline: 14px;
-  border-color: var(--line, #bcc6cb);
-  font-weight: 650;
-}
-.site-header #main-nav > .nav-access:hover {
-  border-color: var(--gold-ink);
-}
 .site-header #main-nav > .nav-quote {
   gap: 9px !important;
   padding: 10px 15px !important;
@@ -138,7 +129,6 @@
   .site-header .nav-wrap { gap: 6px !important; }
   .site-header #main-nav { gap: 4px !important; }
   .site-header #main-nav > a { justify-content: flex-start; padding: 13px 14px; white-space: normal !important; }
-  .site-header #main-nav > .nav-access { margin: 12px 0 0; justify-content: center; }
   .site-header #main-nav > .nav-quote { margin: 4px 0 0; justify-content: center; padding: 14px !important; }
   .site-header .nav-networks summary { padding: 14px; font-size: 16px; justify-content: space-between; }
   .site-header .nav-networks-menu { position: static; width: auto; margin: 4px 0 10px; padding: 4px 8px; box-shadow: none; }

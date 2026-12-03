@@ -26,77 +26,16 @@
 }
 .partner-public .pp-card > h3 { margin: 0; }
 .partner-public .pp-card > p { grid-column: 1 / -1; margin: 14px 0 0; }
-.pp-scene {
-  position: relative;
+/* Foto de cada beneficio, de borde a borde y con su proporción original. */
+:root body.partner-public .pp-card > .pp-scene {
   grid-column: 1 / -1;
-  display: flex;
-  height: 148px;
+  display: block;
+  width: calc(100% + 56px);
+  max-width: none;
+  height: auto;
   margin: 0 -28px 24px;
-  overflow: hidden;
   border-bottom: 1px solid var(--pm-line);
-  background: radial-gradient(70% 90% at 80% 0%, var(--pm-glow), transparent 72%);
 }
-/* Barras que suben y una línea que las acompaña. */
-.pp-scene-chart {
-  align-items: flex-end;
-  gap: 7%;
-  padding: 22px 28px 0;
-  background:
-    linear-gradient(var(--pm-line) 1px, transparent 1px) 0 0 / 100% 37px,
-    radial-gradient(70% 90% at 80% 0%, var(--pm-glow), transparent 72%);
-}
-.pp-scene-chart i {
-  flex: 1;
-  height: var(--h);
-  border-radius: 7px 7px 0 0;
-  background: linear-gradient(180deg, #ecd29b, rgba(196, 150, 80, .28));
-  transform-origin: 50% 100%;
-}
-.pp-scene-chart i:last-of-type { box-shadow: 0 0 28px rgba(236, 210, 155, .4); }
-:root body.partner-public .pp-card .pp-scene-chart svg { position: absolute; inset: 14px 28px 0; width: calc(100% - 56px); height: calc(100% - 14px); margin: 0; overflow: visible; }
-.pp-scene-chart path { stroke: var(--pm-gold); stroke-linecap: round; stroke-width: 2; vector-effect: non-scaling-stroke; }
-/* Lecciones que se van completando. */
-.pp-scene-course { flex-direction: column; justify-content: center; gap: 13px; padding: 0 28px; }
-.pp-scene-course span { display: flex; align-items: center; gap: 12px; }
-.pp-scene-course b {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--pm-line-hi);
-  border-radius: 50%;
-  background: var(--pm-glow);
-}
-:root body.partner-public .pp-card .pp-scene-course b svg { width: 12px; height: 12px; margin: 0; fill: none; stroke: var(--pm-gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.pp-scene-course u {
-  position: relative;
-  flex: 1;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--pm-line);
-  text-decoration: none;
-}
-.pp-scene-course u::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #c49650, #ecd29b);
-  transform: scaleX(var(--w));
-  transform-origin: 0 50%;
-}
-/* Una conversación con el equipo. */
-.pp-scene-chat { flex-direction: column; justify-content: center; gap: 10px; padding: 0 22px; }
-.pp-scene-chat > span { display: flex; align-items: flex-end; gap: 8px; }
-.pp-scene-chat .fq2-avatar { width: 30px; height: 30px; }
-.pp-bubble { display: grid; gap: 5px; padding: 10px 12px; border-radius: 13px; }
-.pp-bubble i { display: block; height: 4px; border-radius: 2px; background: currentColor; opacity: .55; }
-.pp-bubble-me { width: 62%; margin-left: auto; border-bottom-right-radius: 3px; background: linear-gradient(135deg, #ecd29b, #c49650); color: #13222e; }
-.pp-bubble-me i:nth-child(2) { width: 60%; }
-.pp-bubble-us { flex: 1; max-width: 72%; border: 1px solid var(--pm-line); border-bottom-left-radius: 3px; background: var(--pm-glow); color: var(--pm-gold); }
-.pp-bubble-us i:nth-child(2) { width: 74%; }
 @media (hover: hover) and (pointer: fine) {
   :root body.partner-public .pp-card:hover > svg { transform: translateY(-2px) rotate(-5deg); }
 }
@@ -141,22 +80,14 @@
 .pp-route-label:last-of-type { padding-inline: 0; transform: translate(-16px, 10px); }
 .partner-public .pp-level-title { margin-top: 12px; }
 
-/* ---------- Niveles: la red crece con cada nivel ---------- */
+/* ---------- Niveles: una foto por nivel ---------- */
 .pp-level-scene {
   display: block;
+  width: 100%;
+  height: auto;
   margin: 14px 0 6px;
-  padding: 8px 0;
-  border-block: 1px solid var(--pm-line);
+  border-radius: 12px;
 }
-.pp-level-scene svg { display: block; width: 100%; height: 92px; overflow: visible; }
-.pp-lv-line { stroke: var(--pm-line-hi); stroke-width: 1.3; transition: stroke .25s ease; }
-.pp-lv-link { stroke: var(--pm-line-hi); stroke-dasharray: 3 6; stroke-linecap: round; stroke-width: 1.6; }
-.pp-lv-leaf { fill: var(--pm-line-hi); transform-box: fill-box; transform-origin: center; transition: fill .25s ease; }
-.pp-lv-hub { fill: var(--pp-surface); stroke: var(--pm-line-hi); stroke-width: 1.6; transition: fill .25s ease, stroke .25s ease; }
-.pp-level-choice:has(input:checked) .pp-lv-line { stroke: var(--pm-gold); }
-.pp-level-choice:has(input:checked) .pp-lv-link { stroke: var(--pm-gold); }
-.pp-level-choice:has(input:checked) .pp-lv-leaf { fill: var(--pm-gold); }
-.pp-level-choice:has(input:checked) .pp-lv-hub { fill: var(--pm-gold); stroke: var(--pm-gold); }
 
 /* ---------- Requisitos: lista que se completa, con una pieza por fila ---------- */
 :root body.partner-public #requisitos { overflow: clip; padding-block: clamp(56px, 6vw, 84px); }
@@ -249,15 +180,7 @@
 
 /* ---------- Movimiento ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .pm-live .pp-scene-chart i { animation: pm-bar 4.5s var(--pm-ease) infinite; animation-delay: calc(var(--i) * .12s); }
-  .pm-live .pp-scene-chart svg { animation: pm-wipe 4.5s var(--pm-ease) infinite; }
-  .pm-live .pp-scene-course u::after { animation: pm-lesson 5s var(--pm-ease) infinite; animation-delay: calc(var(--i) * .5s); }
-  .pm-live .pp-scene-course b svg { animation: pm-tick 5s var(--pm-ease) infinite; animation-delay: calc(var(--i) * .5s); }
-  .pm-live .pp-bubble-me { animation: pm-chat-a 6s var(--pm-ease) infinite; }
-  .pm-live .pp-bubble-us { animation: pm-chat-b 6s var(--pm-ease) infinite; }
   .pm-live .pp-route-bird { animation: pm-hover 1.8s ease-in-out infinite alternate; }
-  .pm-live .pp-level-choice:has(input:checked) .pp-lv-link { animation: pm-flow 1.6s linear infinite; }
-  .pm-live .pp-level-choice:has(input:checked) .pp-lv-leaf { animation: pm-leaf 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .16s); }
   .pm-live .pp-req-badge::before { animation: pm-spin 6s linear infinite; }
   .pm-live.pp-req-panel::before { animation: pm-spin 60s linear infinite; }
   .pm-live.pp-req-panel .pp-req-badge { animation: pm-hover 3s ease-in-out infinite alternate; }
@@ -265,15 +188,8 @@
   .pm-live.pp-req-panel .pp-req-travel { animation: pm-req-travel 3s ease-in-out infinite; }
   .pm-live.pp-req-panel .pp-req-ping { animation: pm-req-ping 2.2s var(--pm-ease) infinite; transform-box: fill-box; transform-origin: center; }
 }
-@keyframes pm-bar { 0% { transform: scaleY(.12); } 42%, 100% { transform: none; } }
-@keyframes pm-wipe { 0%, 8% { clip-path: inset(-10% 100% -10% -10%); } 55%, 100% { clip-path: inset(-10% -10% -10% -10%); } }
 @keyframes pm-line { 0%, 8% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
-@keyframes pm-lesson { 0% { transform: scaleX(0); } 40%, 100% { transform: scaleX(var(--w, 1)); } }
-@keyframes pm-tick { 0%, 30% { opacity: 0; transform: scale(.6); } 42%, 100% { opacity: 1; transform: none; } }
-@keyframes pm-chat-a { 0%, 4% { opacity: 0; transform: translateY(8px); } 14%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@keyframes pm-chat-b { 0%, 26% { opacity: 0; transform: translateY(8px); } 38%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes pm-hover { from { translate: 0 -3px; } to { translate: 0 3px; } }
-@keyframes pm-leaf { 50% { transform: scale(1.45); } }
 @keyframes pm-step-on { from { opacity: .3; transform: scale(.8); } }
 @keyframes pm-sweep-once { to { transform: translateX(100%); } }
 @keyframes pm-req-travel { 0% { transform: translateX(0); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateX(44px); opacity: 0; } }
@@ -567,47 +483,6 @@ html:not([data-theme="dark"]) body.partner-public .pp-territory-form :is(input, 
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
 }
-/* Países: una rejilla pareja, con bandera. */
-:root body.partner-public .pp-world-hero .pp-globe-country-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  width: min(100%, 480px);
-  max-width: none;
-  margin: 14px auto 0;
-}
-:root body.partner-public .pp-world-hero .pp-globe-country-list button {
-  justify-content: flex-start;
-  gap: 9px;
-  width: 100%;
-  min-height: 42px;
-  padding: 7px 12px 7px 9px;
-  border-color: var(--pm-line);
-  background: linear-gradient(150deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .012));
-  color: var(--pp-ink);
-  font-size: .74rem;
-  transition: translate .25s var(--pm-ease), border-color .25s ease, background .25s ease, box-shadow .25s ease;
-}
-html:not([data-theme="dark"]) body.partner-public .pp-world-hero .pp-globe-country-list button { background: #fff; }
-:root body.partner-public .pp-world-hero .pp-globe-country-list button[aria-pressed="true"] {
-  border-color: var(--pm-gold);
-  background: linear-gradient(135deg, var(--pm-glow), transparent 85%);
-  box-shadow: 0 10px 26px rgba(0, 15, 24, .18), 0 0 26px var(--pm-glow);
-  translate: 0 -1px;
-}
-.partner-public .pp-globe-country-list button:active { scale: .97; }
-.partner-public .pp-country-code.has-flag {
-  display: block;
-  flex: 0 0 24px;
-  width: 24px;
-  height: 17px;
-  overflow: hidden;
-  border-radius: 4px;
-  box-shadow: 0 0 0 1px rgba(0, 15, 24, .22);
-  font-size: 0;
-  opacity: 1;
-}
-.partner-public .pp-country-code img { display: block; width: 100%; height: 100%; object-fit: cover; }
 :root body.partner-public .pp-world-hero .pp-globe-controls button {
   border-color: var(--pm-line);
   transition: border-color .2s ease, color .2s ease;
@@ -623,11 +498,7 @@ html:not([data-theme="dark"]) body.partner-public .pp-world-hero .pp-globe-count
   pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  :root body.partner-public .pp-world-hero .pp-globe-country-list button:not([aria-pressed="true"]):hover { border-color: var(--pm-line-hi); translate: 0 -1px; }
   :root body.partner-public .pp-world-hero .pp-globe-controls button:hover { border-color: var(--pm-gold); color: var(--pm-gold); }
-}
-@media (max-width: 480px) {
-  :root body.partner-public .pp-world-hero .pp-globe-country-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pp-world-hero .pp-globe { animation: pm-globe-in 1s var(--pm-ease) backwards .1s; }

@@ -76,6 +76,7 @@ router.post('/api/cotizaciones', limitePorIp({ max: 10, ventanaMs: 60 * 60 * 100
         diseno_clave: req.body.diseno_clave,
         soporte_clave: req.body.soporte_clave,
         prioritaria: prioritaria,
+        dias_prioridad: req.body.dias_prioridad,
         igv: igv
       });
     } catch (errorCalculo) {

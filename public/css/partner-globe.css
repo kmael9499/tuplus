@@ -169,35 +169,11 @@
   text-align: center;
   padding: 12px;
 }
-.partner-public .pp-globe-country-list {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 20px auto 0;
-  max-width: 440px;
-}
-.partner-public .pp-globe-country-list button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font:
-    600 0.68rem/1.4 "Segoe UI",
-    sans-serif;
-  min-height: 34px;
-  padding: 7px 10px;
-  border: 1px solid var(--pp-line);
-  border-radius: 30px;
-  color: var(--pp-muted);
-  background: var(--pp-surface);
-  cursor: pointer;
-}
 .partner-public .pp-country-code {
   font-size: 0.6rem;
   letter-spacing: 0.04em;
   opacity: 0.7;
 }
-.partner-public .pp-globe-country-list button[aria-pressed="true"],
 .partner-public .pp-country-list button[aria-pressed="true"] {
   border-color: var(--pp-gold);
   color: var(--pp-ink);
@@ -325,13 +301,6 @@
   .partner-public .pp-globe-pin img {
     width: 24px;
     height: 24px;
-  }
-  .partner-public .pp-globe-country-list {
-    gap: 6px;
-  }
-  .partner-public .pp-globe-country-list button {
-    font-size: 0.64rem;
-    padding: 6px 8px;
   }
   .partner-public .pp-country-list {
     grid-template-columns: 1fr 1fr;

@@ -1,66 +1,50 @@
 (() => {
  const root=document.querySelector('.ux-hero');if(!root)return;
- const scene=root.querySelector('.ux-scene'),depth=root.querySelector('.ux-depth');
+ const scene=root.querySelector('.ux-scene'),stage=root.querySelector('.ux-stage');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const still=()=>reduced.matches||document.documentElement.dataset.motion==='off';
  let frame=0;
- const reset=()=>{cancelAnimationFrame(frame);depth.style.removeProperty('--rx');depth.style.removeProperty('--ry');};
+ const reset=()=>{cancelAnimationFrame(frame);stage.style.removeProperty('--rx');stage.style.removeProperty('--ry');};
  scene.addEventListener('pointermove',event=>{
-  if(reduced.matches||document.documentElement.dataset.motion==='off'||event.pointerType!=='mouse')return;
+  if(still()||event.pointerType!=='mouse')return;
   cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
-   const rect=scene.getBoundingClientRect();depth.style.setProperty('--ry',`${-13+((event.clientX-rect.left)/rect.width-.5)*12}deg`);depth.style.setProperty('--rx',`${8-((event.clientY-rect.top)/rect.height-.5)*8}deg`);
+   const rect=scene.getBoundingClientRect();stage.style.setProperty('--ry',`${-7+((event.clientX-rect.left)/rect.width-.5)*10}deg`);stage.style.setProperty('--rx',`${4-((event.clientY-rect.top)/rect.height-.5)*6}deg`);
   });
  });
  scene.addEventListener('pointerleave',reset);document.addEventListener('tuplus:motion',reset);
- // Las cinco vistas del portátil, en el orden de las soluciones. Giran solas una por una.
- const rawDemos={web:['DISEÑO WEB','Ideas claras.<br>Marcas que<br>dejan huella.','Conoce el estudio ↗','01 — 05'],tienda:['TIENDA VIRTUAL','Objetos únicos.<br>Compras<br>más simples.','Ver colección ↗','02 — 05'],automatizacion:['AUTOMATIZACIÓN','Menos tareas.<br>Más tiempo.<br>Todo fluye.','Ver el flujo ↗','03 — 05'],sistema:['SISTEMA DE GESTIÓN','Tu equipo.<br>Tus proyectos.<br>Todo conectado.','Explorar el panel ↗','04 — 05'],datos:['DATOS Y SEGURIDAD','Datos claros.<br>Decisiones<br>seguras.','Ver el tablero ↗','05 — 05']};
- const t=value=>window.TUPLUS_I18N?.t(value)||value;
- const setText=(element,source,rich=false)=>{
-  if(window.TUPLUS_I18N)window.TUPLUS_I18N.setText(element,source,rich);
-  else{element.setAttribute(rich?'data-i18n-html':'data-i18n',source);element[rich?'innerHTML':'textContent']=source;}
+ // Turnos: laptop, tablet, celular. En cada ronda el mismo equipo vuelve con otra imagen.
+ // La imagen cambia solo mientras su equipo está oculto, así nunca se ve en un marco que no es el suyo.
+ const devices=[...scene.querySelectorAll('.hv-device')];
+ const images=devices.map(device=>[...device.querySelectorAll('img')]);
+ const total=devices.length*images[0].length;
+ const imageAt=step=>images[step%devices.length][Math.floor(step/devices.length)];
+ // Cada imagen se descarga recién cuando le toca.
+ const load=img=>{
+  if(img.dataset.src){img.src=img.dataset.src;delete img.dataset.src;}
+  return img.decode?img.decode():Promise.resolve();
  };
- const keys=Object.keys(rawDemos);
- let demos={};
- let current=Math.max(0,keys.indexOf(scene.dataset.demo));let animation=null,revision=0;
- const refreshDemos=()=>{
-  demos=Object.fromEntries(Object.entries(rawDemos).map(([key,values])=>[key,[t(values[0]),t(values[1]),t(values[2]),values[3]]]));
-  const key=keys[current];
-  if(key){
-   const values=demos[key];
-   setText(root.querySelector('.ux-demo-label'),rawDemos[key][0],false);
-   setText(root.querySelector('.ux-demo-title'),rawDemos[key][1],true);
-   setText(root.querySelector('.ux-demo-cta'),rawDemos[key][2],false);
-   root.querySelector('.ux-demo-bottom span:last-child').textContent=values[3];
-  }
- };
- refreshDemos();
- const body=root.querySelector('.ux-demo-body');
- async function show(index,direction){
-  index=(index+keys.length)%keys.length;if(index===current)return;
-  current=index;const own=++revision;animation?.cancel();
-  const moving=!reduced.matches&&document.documentElement.dataset.motion!=='off'&&typeof body.animate==='function';
-  if(moving){
-   animation=body.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:`translateX(${-direction*18}px)`}],{duration:150,easing:'ease-in',fill:'forwards'});
-   try{await animation.finished;}catch{}if(own!==revision)return;
-  }
-  const key=keys[index],values=demos[key];scene.dataset.demo=key;
-  setText(root.querySelector('.ux-demo-label'),rawDemos[key][0],false);setText(root.querySelector('.ux-demo-title'),rawDemos[key][1],true);setText(root.querySelector('.ux-demo-cta'),rawDemos[key][2],false);root.querySelector('.ux-demo-bottom span:last-child').textContent=values[3];
-  animation?.cancel();
-  if(moving)animation=body.animate([{opacity:0,transform:`translateX(${direction*18}px)`},{opacity:1,transform:'translateX(0)'}],{duration:320,easing:'cubic-bezier(.2,.65,.3,1)'});
-  schedule();
+ const DELAY=3500;
+ let step=0,timer=0,visible=true,busy=false;
+ async function next(){
+  if(busy)return;busy=true;
+  const index=(step+1)%total,device=devices[index%devices.length],img=imageAt(index);
+  // Si una imagen falla, se salta ese turno.
+  try{await load(img);}catch{step=index;busy=false;schedule();return;}
+  for(const other of images[index%devices.length])other.classList.toggle('is-shown',other===img);
+  if(img.dataset.bar)img.parentElement.dataset.bar=img.dataset.bar;
+  for(const other of devices)other.classList.toggle('is-active',other===device);
+  step=index;busy=false;schedule();
  }
- // Giro automático y continuo: pasa a la siguiente vista (laptop, celular o tablet) cada DELAY ms.
- // Solo se detiene fuera de pantalla, en otra pestaña o con movimiento reducido.
- const DELAY=1500;
- let timer=0,visible=true;
+ // Gira solo; se detiene fuera de pantalla, en otra pestaña o con movimiento reducido.
  function schedule(){
   clearTimeout(timer);
-  const run=!reduced.matches&&document.documentElement.dataset.motion!=='off'&&!document.hidden&&visible;
-  if(run)timer=setTimeout(()=>show(current+1,1),DELAY);
+  if(still()||document.hidden||!visible)return;
+  load(imageAt((step+1)%total)).catch(()=>{});
+  timer=setTimeout(next,DELAY);
  }
  document.addEventListener('visibilitychange',schedule);
  document.addEventListener('tuplus:motion',schedule);
  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule();},{threshold:.15}).observe(scene);
- reduced.addEventListener('change',()=>{if(reduced.matches)animation?.cancel();schedule();});
+ reduced.addEventListener('change',schedule);
  schedule();
- document.addEventListener('tuplus:language-change', refreshDemos);
 })();
