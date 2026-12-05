@@ -77,6 +77,14 @@ const audioSrc = '../'.repeat(depth) + 'audio/tuplus-fondo.mp3?v=2';
     trigger.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
       trigger.setAttribute("aria-expanded", String(!panel.hidden));
+      // El control de música también es una activación directa permitida por el navegador.
+      if (audio.paused || audio.muted) {
+        muted = false;
+        if (vol === 0) vol = 32;
+        renderVolume();
+        persistVolume();
+        startPlayback();
+      }
       renderVolume();
     });
     if (range) range.addEventListener("input", () => { vol = Number(range.value); muted = vol === 0; renderVolume(); persistVolume(); });
