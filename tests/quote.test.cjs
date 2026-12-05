@@ -3,7 +3,7 @@ const base=require('node:path').resolve(__dirname,'..','public')+'/';
 const store=new Map([['tuplusQuote','{"project":"website"}']]), elements=new Map();
 const document={documentElement:{lang:'es'},querySelector(selector){if(!elements.has(selector))elements.set(selector,{textContent:'',innerHTML:'',value:'',checked:false});return elements.get(selector)}};
 const context=vm.createContext({window:{},document,Intl,Date,setTimeout,clearTimeout,AbortController,console,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)}});
-for(const name of ['js/config.js','js/countries.js','js/currencies.js','js/i18n-data.js','js/quote-translations.js'])vm.runInContext(fs.readFileSync(base+name,'utf8'),context);
+for(const name of ['js/config.js','js/countries.js','js/currencies.js','js/i18n-data.js','js/quote-translations.js'])vm.runInContext(name==='js/i18n-data.js'?require('./helpers/i18n-data.cjs')(base+'js'):fs.readFileSync(base+name,'utf8'),context);
 vm.runInContext(`window.TUPLUS_I18N={locale:'es',t:x=>x};`,context);
 const source=fs.readFileSync(base+'js/cotizador.js','utf8');
 vm.runInContext(source.slice(0,source.indexOf('$("#quoteForm").addEventListener')),context);

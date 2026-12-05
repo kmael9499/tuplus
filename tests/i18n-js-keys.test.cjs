@@ -5,7 +5,7 @@ const js = path.join(__dirname, '..', 'public', 'js');
 const window = {};
 const context = vm.createContext({ window, document: { documentElement: {}, addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } } });
 for (const file of ['i18n-data.js', 'quote-translations.js', 'quote-tiers-translations.js', 'quote-privacy-translations.js', 'site-translations.js']) {
-  vm.runInContext(fs.readFileSync(path.join(js, file), 'utf8'), context);
+  vm.runInContext(file === 'i18n-data.js' ? require('./helpers/i18n-data.cjs')(js) : fs.readFileSync(path.join(js, file), 'utf8'), context);
 }
 const normalize = value => String(value).trim().replace(/\s+/g, ' ');
 const dictionaries = Object.fromEntries(Object.entries(window.TUPLUS_TRANSLATIONS).map(([locale, dict]) => [locale, new Map(Object.entries(dict).map(([k, v]) => [normalize(k), v]))]));

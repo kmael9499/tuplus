@@ -10,16 +10,41 @@
   const textAttributes = ['aria-label', 'title', 'placeholder', 'alt', 'content'];
   const managedSelector = '[data-i18n], [data-i18n-html]';
   const ignored = '[translate="no"], [data-i18n-static], script, style, noscript, svg';
-  // Normalizar también las claves, no solo el texto que llega desde el DOM.
-  for (const locale of Object.keys(dictionaries)) {
-    dictionaries[locale] = Object.fromEntries(Object.entries(dictionaries[locale]).map(([key,value]) => [normalize(key),value]));
-  }
-  const sources = new Set(Object.values(dictionaries).flatMap(dict => Object.keys(dict)));
+  const sources = new Set();
   const reverse = new Map();
-  for (const dict of Object.values(dictionaries)) for (const [source, result] of Object.entries(dict)) {
-    const value = normalize(result);
-    if (!reverse.has(value)) reverse.set(value, new Set());
-    reverse.get(value).add(source);
+  function index(locale) {
+    if (!dictionaries[locale]) return;
+    // Normalizar también las claves, no solo el texto que llega desde el DOM.
+    dictionaries[locale] = Object.fromEntries(Object.entries(dictionaries[locale]).map(([key,value]) => [normalize(key),value]));
+    for (const [source, result] of Object.entries(dictionaries[locale])) {
+      sources.add(source);
+      const value = normalize(result);
+      if (!reverse.has(value)) reverse.set(value, new Set());
+      reverse.get(value).add(source);
+    }
+  }
+  Object.keys(dictionaries).forEach(index);
+  // Los paquetes de idioma viven junto a este archivo (js/i18n/xx.js) y se piden solo al usarlos.
+  const scriptUrl = document.currentScript?.src;
+  const loading = new Set();
+  let wantedLocale = 'es';
+  function loadPack(locale) {
+    if (loading.has(locale)) return;
+    loading.add(locale);
+    const script = document.createElement('script');
+    const path = `i18n/${locale}.js?v=${window.TUPLUS_I18N_PACKS[locale]}`;
+    script.src = scriptUrl ? new URL(path, scriptUrl).href : `js/${path}`;
+    script.onload = () => {
+      loading.delete(locale);
+      index(locale);
+      if (wantedLocale === locale) render(locale);
+    };
+    script.onerror = () => {
+      loading.delete(locale);
+      script.remove();
+      if (wantedLocale === locale) { wantedLocale = currentLocale; render(currentLocale, false); }
+    };
+    document.head.appendChild(script);
   }
   let currentLocale = 'es';
   const formats = [
@@ -113,9 +138,16 @@
   });
   const missingLocalizedImages = new Set();
   function applyLocale(locale) {
+    wantedLocale = supported.includes(locale) ? locale : 'es';
+    if (!window.TUPLUS_I18N_PACKS?.[wantedLocale]) { render(wantedLocale); return; }
+    const picker = document.getElementById('site-language');
+    if (picker) picker.value = wantedLocale;
+    loadPack(wantedLocale);
+  }
+  function render(locale, remember = true) {
     // Consumir los cambios pendientes mientras aún conocemos el idioma anterior.
     const pending = observer.takeRecords(); observer.disconnect(); process(pending);
-    currentLocale = supported.includes(locale) ? locale : 'es';
+    currentLocale = locale;
     document.documentElement.lang = htmlLang[currentLocale];
     const og = document.querySelector('meta[property="og:locale"]'); if (og) og.content = ogLang[currentLocale];
     applyTree(document.documentElement);
@@ -139,7 +171,7 @@
       picker.value = currentLocale; picker.setAttribute('aria-label', labels[currentLocale]);
       picker.closest('.language-picker')?.querySelector('.sr-only')?.replaceChildren(labels[currentLocale]);
     }
-    try {localStorage.setItem('tuplus-language', currentLocale);} catch {}
+    if (remember) try {localStorage.setItem('tuplus-language', currentLocale);} catch {}
     observer.observe(document.documentElement, options);
     document.dispatchEvent(new CustomEvent('tuplus:language-change', {detail:{locale:currentLocale}}));
   }

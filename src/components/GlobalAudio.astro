@@ -100,11 +100,12 @@ const audioSrc = '../'.repeat(depth) + 'audio/tuplus-fondo.mp3?v=2';
     const savePosition = () => {
       try { if (Number.isFinite(audio.currentTime)) sessionStorage.setItem(storageKey, String(audio.currentTime)); } catch (_) {}
     };
+    // En pantallas táctiles el navegador solo acepta el final del toque (pointerup, touchend, click);
+    // pointerdown sirve con ratón. "scroll" no cuenta como interacción: solo arranca si ya hay permiso.
+    const startEvents = ["pointerdown", "pointerup", "touchend", "click", "keydown", "scroll"];
+    const startOptions = { capture: true, passive: true };
     const startPlayback = () => audio.play().then(() => {
-      window.removeEventListener("pointerdown", startPlayback);
-      window.removeEventListener("keydown", startPlayback);
-      window.removeEventListener("touchstart", startPlayback);
-      window.removeEventListener("wheel", startPlayback);
+      startEvents.forEach(type => window.removeEventListener(type, startPlayback, startOptions));
     }).catch(() => {});
     try {
       const savedTime = Number(sessionStorage.getItem(storageKey));
@@ -117,9 +118,7 @@ const audioSrc = '../'.repeat(depth) + 'audio/tuplus-fondo.mp3?v=2';
     } catch (_) {}
     window.addEventListener("pagehide", savePosition);
     window.addEventListener("beforeunload", savePosition);
-    window.addEventListener("pointerdown", startPlayback);
-    window.addEventListener("keydown", startPlayback);
-    window.addEventListener("touchstart", startPlayback);
-    window.addEventListener("wheel", startPlayback, { passive: true });
+    startEvents.forEach(type => window.addEventListener(type, startPlayback, startOptions));
+    startPlayback();
   })();
 </script>

@@ -2,7 +2,7 @@
   'use strict';
   const form = document.querySelector('#sc-form');
   if (!form) return;
-  const base = 'https://tuplus-partners-api-production.up.railway.app/api';
+  const base = 'https://tuplus-partners-api.onrender.com/api';
   const field = name => form.querySelector(`[name="${name}"]`);
   const select = field('territorio_id');
   const submit = form.querySelector('[type="submit"]');
@@ -15,7 +15,7 @@
   let openIds = new Set();
   async function request(path, options = {}) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
+    const timeout = setTimeout(() => controller.abort(), 90000);
     try {
       const response = await fetch(base + path, { ...options, signal: controller.signal });
       const data = await response.json().catch(() => ({}));
@@ -38,7 +38,7 @@
     try {
       const { response, data } = await request('/territorios');
       if (!response.ok) throw new Error('territorios');
-      const list = Array.isArray(data) ? data : data.territorios ?? data.data;
+      const list = Array.isArray(data) ? data : data.territorios ?? data.datos ?? data.data;
       if (!Array.isArray(list)) throw new Error('formato');
       const open = list.filter(item => item.estado === 'abierta' && item.id != null);
       openIds = new Set(open.map(item => String(item.id)));
@@ -68,18 +68,33 @@
     submit.textContent = 'Enviando…';
     error.hidden = result.hidden = true;
     form.setAttribute('aria-busy', 'true');
-    const payload = Object.fromEntries(['nombre', 'correo', 'telefono', 'territorio_id', 'mensaje'].map(name => [name, field(name).value.trim()]));
+    const value = name => field(name).value.trim();
+    const payload = {
+      nombre: value('nombre'),
+      correo: value('correo'),
+      // La API solo admite dígitos y un + inicial: se quitan espacios, guiones, puntos y paréntesis
+      telefono: value('telefono').replace(/[\s().-]/g, ''),
+      territorioId: Number(select.value),
+      experiencia: value('experiencia'),
+      disponibilidad: value('disponibilidad'),
+      motivo: value('mensaje'),
+      // Misma versión de textos que el formulario del portal
+      consentimiento: { privacidad: field('privacidad').checked, terminos: field('terminos').checked, version: 'v1.0' }
+    };
     try {
       const { response, data } = await request('/postulaciones', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
       });
-      if (response.status === 200 || response.status === 201) {
+      // La API responde 202 cuando recibe la postulación
+      if (response.ok) {
         result.textContent = 'Tu postulación fue recibida. Esto no garantiza el ingreso a la Red de Socios Comerciales ni te autoriza todavía a representar a TUPLUS. Nos pondremos en contacto contigo.';
         result.hidden = false;
         form.reset();
       } else {
-        error.textContent = [400, 422].includes(response.status)
-          ? [messages(data.error), messages(data.errores)].filter(Boolean).join('\n') || 'Revisa los datos de tu postulación e intenta nuevamente.'
+        // En "detalles", la clave "campo" solo indica qué casilla revisar: no es un mensaje
+        const details = data.detalles?.campo ? '' : messages(Object.values(data.detalles ?? {}));
+        error.textContent = [400, 409, 422].includes(response.status)
+          ? [messages(data.error), details, messages(data.errores)].filter(Boolean).join('\n') || 'Revisa los datos de tu postulación e intenta nuevamente.'
           : unavailable;
         error.hidden = false;
       }

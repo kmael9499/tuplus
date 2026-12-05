@@ -59,10 +59,12 @@
     // En la tienda, las piezas aparecen una tras otra.
     if (kind.gen === 'shop') card.querySelectorAll('.tpl-mini-nav,.tpl-shop-hero,.tpl-products>div').forEach((piece, i) => piece.style.setProperty('--pk', i));
     let k = 0;
-    const bar = (cls = '') => `<i${cls ? ` class="${cls}"` : ''} style="--k:${k++}"></i>`;
+    const bar = (cls = '') => `<i${cls ? ` class="${cls}"` : ''} data-k="${k++}"></i>`;
     const skel = document.createElement('div');
     skel.className = 'tp-skel tp-skel-' + kind.gen; skel.setAttribute('aria-hidden', 'true');
     skel.innerHTML = SKELETONS[kind.gen](bar);
+    // La CSP no admite estilos escritos en el HTML generado: el orden de cada pieza se asigna aquí.
+    skel.querySelectorAll('[data-k]').forEach(piece => piece.style.setProperty('--k', piece.dataset.k));
     const scan = document.createElement('span');
     scan.className = 'tp-scan'; scan.setAttribute('aria-hidden', 'true');
     card.append(skel, scan);

@@ -150,7 +150,8 @@
     return {
       fullName: value("fullName"),
       email: value("email"),
-      phone: value("phone"),
+      // La API solo admite dígitos y un + inicial: se quitan espacios, guiones, puntos y paréntesis
+      phone: value("phone").replace(/[\s().-]/g, ""),
       profile: value("profile"),
       company: field("profile").value === "company" ? value("company") : "",
       role: value("role"),
@@ -200,7 +201,7 @@
     finish.disabled = true;
     finishLabel.textContent = t("application.loading");
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeout = setTimeout(() => controller.abort(), 90000);
     try {
       const response = await fetch(url, {
         method: "POST",

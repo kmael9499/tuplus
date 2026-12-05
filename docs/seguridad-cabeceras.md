@@ -8,6 +8,12 @@ El sitio se publica en GitHub Pages, que **no permite configurar cabeceras HTTP*
 - **Referrer-Policy** `strict-origin-when-cross-origin` como `<meta>`.
 - **Anti-incrustación**: un script que saca la página de un iframe ajeno.
 
+Los estilos escritos en el HTML (`<style>` y `style="…"`) también se autorizan por huella. Un script **no** puede crear
+HTML con `style="…"`; debe usar `elemento.style` (lo comprueba `tests/seguridad.test.cjs`).
+
+## Avisos de la política (solo Hostinger)
+Lo que el navegador bloquee se anota mediante `csp-report.php` en `csp-report.log`, un nivel por encima de `public_html`.
+
 ## Hostinger (Apache/LiteSpeed)
 Cada build genera `dist/.htaccess` con las cabeceras reales: CSP con `frame-ancestors 'none'`, `X-Frame-Options: DENY`,
 `Referrer-Policy`, `X-Content-Type-Options` y `Permissions-Policy`. Al subir `dist/` a `public_html`:

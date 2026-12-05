@@ -1,12 +1,12 @@
 /* Protecciones del navegador. Tras cada `astro build`:
      - Inserta en el <head> de cada página la Content-Security-Policy (meta) con los scripts en línea
-       autorizados por hash (sin 'unsafe-inline'), Referrer-Policy y un script anti-incrustación.
+       y los estilos escritos en el HTML autorizados por hash (sin 'unsafe-inline'), Referrer-Policy y un script anti-incrustación.
        GitHub Pages no permite cabeceras HTTP, por eso van como <meta>.
      - Genera dist/.htaccess para Hostinger (Apache/LiteSpeed) con las cabeceras HTTP reales, HTTPS
        obligatorio, compresión, caché, bloqueo de archivos internos y página 404.
    La lista de servicios externos permitidos está en ORIGENES. Si se agrega una API nueva, va ahí. */
 import { createHash } from 'node:crypto';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +14,7 @@ const ORIGENES = {
   // APIs que la web consulta con fetch()
   conexion: [
     'https://tuplusadminpanel.onrender.com',                   // ERP: cotizaciones, cupones y descuentos
-    'https://tuplus-partners-api-production.up.railway.app',   // Portal Partners: postulaciones
+    'https://tuplus-partners-api.onrender.com',   // Portal Partners: postulaciones
     'https://api.frankfurter.dev',                             // tipo de cambio de referencia
   ],
   // Banderas de países del cotizador y de la red de socios
@@ -26,12 +26,14 @@ const ANTI_IFRAME =
 
 const hash = (texto) => "'sha256-" + createHash('sha256').update(texto, 'utf8').digest('base64') + "'";
 
-export function construirCsp(scriptsEnLinea) {
+export function construirCsp(scriptsEnLinea, estilos = []) {
+  const hashesEstilo = [...new Set(estilos.map(hash))].join(' ');
   const hashes = [...new Set([...scriptsEnLinea, ANTI_IFRAME].map(hash))].join(' ');
   return [
     "default-src 'self'",
     `script-src 'self' ${hashes}`,
-    "style-src 'self' 'unsafe-inline'",
+    // 'unsafe-hashes' permite los atributos style="…" cuyo texto coincide exactamente con una huella
+    `style-src 'self' 'unsafe-hashes' ${hashesEstilo}`,
     "font-src 'self'",
     `img-src 'self' data: blob: ${ORIGENES.imagenes.join(' ')}`,
     "media-src 'self'",
@@ -59,10 +61,27 @@ export function scriptsEnLinea(html) {
   return scripts;
 }
 
+const ENTIDADES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const decodificar = (texto) => texto.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e) =>
+  e[0] !== '#' ? ENTIDADES[e.toLowerCase()] : String.fromCodePoint(Number(e[1].toLowerCase() === 'x' ? '0' + e.slice(1) : e.slice(1))));
+
+/* Texto de cada <style> y de cada atributo style="…", tal como los verá el navegador. */
+export function estilosEnLinea(html) {
+  const limpio = html.replace(/\r\n?/g, '\n').replace(/<!--[\s\S]*?-->/g, '').replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1</script>');
+  const estilos = [...limpio.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
+  const sinBloques = limpio.replace(/(<style\b[^>]*>)[\s\S]*?<\/style>/gi, '$1</style>');
+  for (const [etiqueta] of sinBloques.matchAll(/<[a-zA-Z](?:[^<>"']|"[^"]*"|'[^']*')*>/g)) {
+    const m = /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(etiqueta);
+    if (m) estilos.push(decodificar(m[1] ?? m[2] ?? m[3]));
+  }
+  return estilos;
+}
+
 /* Configuración para Hostinger (Apache o LiteSpeed). GitHub Pages ignora este archivo.
    `base` es la carpeta donde vive el sitio: '' si está en la raíz del dominio, '/tuplus' si está en una subcarpeta. */
-export function construirHtaccess(todosLosScripts, base = '') {
-  const csp = construirCsp(todosLosScripts) + "; frame-ancestors 'none'";
+export function construirHtaccess(todosLosScripts, base = '', todosLosEstilos = []) {
+  // Los avisos de la política solo se pueden pedir por cabecera HTTP (en <meta> se ignoran).
+  const csp = construirCsp(todosLosScripts, todosLosEstilos) + `; frame-ancestors 'none'; report-uri ${base}/csp-report.php`;
   return `# Generado por scripts/seguridad-navegador.mjs en cada build. No editar a mano.
 # Pensado para Hostinger (LiteSpeed/Apache). Requiere el certificado SSL activo en el panel.
 
@@ -134,7 +153,7 @@ ErrorDocument 403 ${base}/404.html
 export function protegerHtml(html) {
   const scripts = scriptsEnLinea(html);
   const bloque =
-    `<meta http-equiv="Content-Security-Policy" content="${construirCsp(scripts)}">` +
+    `<meta http-equiv="Content-Security-Policy" content="${construirCsp(scripts, estilosEnLinea(html))}">` +
     `<meta name="referrer" content="strict-origin-when-cross-origin">` +
     `<script>${ANTI_IFRAME}</script>`;
   if (!/<head[^>]*>/i.test(html)) return html;
@@ -170,14 +189,17 @@ export default function seguridadNavegador() {
         const carpeta = fileURLToPath(dir);
         const lista = await archivosHtml(carpeta);
         const todos = [];
+        const estilos = [];
         for (const ruta of lista) {
           let html = await readFile(ruta, 'utf8');
           if (html.includes('http-equiv="Content-Security-Policy"')) continue;
           if (ruta === join(carpeta, '404.html')) html = fijarBase404(html, base);
           todos.push(...scriptsEnLinea(html));
+          estilos.push(...estilosEnLinea(html));
           await writeFile(ruta, protegerHtml(html), 'utf8');
         }
-        await writeFile(join(carpeta, '.htaccess'), construirHtaccess(todos, base), 'utf8');
+        await writeFile(join(carpeta, '.htaccess'), construirHtaccess(todos, base, estilos), 'utf8');
+        await copyFile(new URL('./hostinger/csp-report.php', import.meta.url), join(carpeta, 'csp-report.php'));
         await writeFile(join(carpeta, 'robots.txt'), 'User-agent: *\nAllow: /\n', 'utf8');
         logger.info(`CSP, Referrer-Policy y anti-incrustación aplicados a ${lista.length} páginas; .htaccess generado (base "${base || '/'}")`);
       }

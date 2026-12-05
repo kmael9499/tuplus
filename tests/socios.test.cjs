@@ -3,7 +3,7 @@ const { parseHTML } = require('linkedom');
 const { document } = parseHTML(fs.readFileSync('dist/socios-comerciales.html', 'utf8'));
 const context = vm.createContext({ window: {} });
 context.window.window = context.window;
-vm.runInContext('var window = this.window;' + fs.readFileSync('public/js/i18n-data.js', 'utf8'), context);
+vm.runInContext('var window = this.window;' + require('./helpers/i18n-data.cjs')('public/js'), context);
 vm.runInContext(fs.readFileSync('public/js/socios-translations.js', 'utf8'), context);
 vm.runInContext(fs.readFileSync('public/js/site-translations.js', 'utf8'), context);
 const dictionaries = context.window.TUPLUS_TRANSLATIONS;

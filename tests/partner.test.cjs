@@ -65,7 +65,7 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
     "partner-countries.js",
     "partner-public.js",
   ])
-    vm.runInContext(fs.readFileSync(path.join(base, "js", file), "utf8"), ctx);
+    vm.runInContext(file === "i18n-data.js" ? require('./helpers/i18n-data.cjs')(path.join(base, "js")) : fs.readFileSync(path.join(base, "js", file), "utf8"), ctx);
   document.dispatchEvent(new window.Event("DOMContentLoaded"));
   const territoryForm = document.getElementById("pp-territory-form");
   territoryForm
