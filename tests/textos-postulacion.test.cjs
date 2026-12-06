@@ -37,9 +37,11 @@ for (const locale of locales.slice(1)) {
   checks++;
 }
 
-const floating = socios.querySelector('a.pm-wa');
-assert.ok(floating && floating.getAttribute('href').startsWith('https://wa.me/'), 'Falta el botón flotante de WhatsApp');
-checks++;
+// Sin botón flotante: WhatsApp queda en el pie de página.
+assert.equal(socios.querySelector('a.pm-wa'), null, 'Volvió el botón flotante de WhatsApp');
+const footerWa = socios.querySelector('footer a.tf-social-whatsapp');
+assert.ok(footerWa && footerWa.getAttribute('href').startsWith('https://wa.me/'), 'Falta WhatsApp en el pie');
+checks += 2;
 
 const faq = [...socios.querySelectorAll('details')].find((d) => normalize(d.querySelector('summary').textContent) === '¿Mi postulación se envía automáticamente?');
 assert.ok(faq, 'Falta la pregunta sobre el envío');

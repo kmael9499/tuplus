@@ -341,3 +341,38 @@ html[data-theme="dark"] body .ct2 .contact-form-card :is(input:not([type="checkb
 
 /* Opciones nativas: contraste expl?cito incluso cuando el SO usa fondo claro. */
 #contact-form select option{color:#122c3d;background-color:#fff}
+
+/* Contacto: a la izquierda título y conversación; a la derecha el formulario de arriba abajo. */
+:root body .ct2 .ct2-panel{gap:22px clamp(24px,3vw,40px);padding:clamp(20px,3vw,40px)}
+:root body .ct2 .contact-copy h2{margin:10px 0 0;font-size:clamp(32px,3.4vw,46px)}
+:root body .ct2 .contact-copy>p:not(.eyebrow){margin:12px 0 0;line-height:1.6}
+.ct2-preview{margin-top:0;gap:8px;padding:14px}
+:root body .ct2 .ct2-message p,:root body .ct2 .ct2-message-bubble{padding:9px 12px;font-size:12.5px}
+:root body .ct2 .ct2-message-bubble p{padding:0}
+@media (min-width:901px){
+ :root body .ct2 .ct2-panel{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto 1fr;align-items:stretch}
+ :root body .ct2 .contact-copy{grid-column:1;grid-row:1}
+ :root body .ct2 .contact-copy>.eyebrow{margin:0}
+ .ct2-preview{grid-column:1;grid-row:2;max-width:none;justify-content:space-between}
+ :root body .ct2 .contact-form-card{grid-column:2;grid-row:1/span 2}
+ :root body .ct2 .contact-form-card,:root body .ct2 #contact-form{display:flex;flex-direction:column}
+ :root body .ct2 #contact-form{flex:1}
+ :root body .ct2 #contact-form>label:not(.consent){display:flex;flex:1;flex-direction:column}
+ :root body .ct2 #contact-form textarea{flex:1}
+}
+@media (max-width:900px){
+ .ct2-preview{max-width:620px;width:100%;margin-inline:auto}
+}
+/* Formulario más compacto, para que quede parejo con la conversación sin huecos. */
+:root body .ct2 .contact-form-card{padding:clamp(20px,2.4vw,30px)}
+:root body .ct2 .contact-form-card>h3::before{margin-bottom:10px}
+:root body .ct2 .contact-form-card>p{margin-bottom:16px}
+:root body .ct2 #contact-form .field-grid{row-gap:12px;margin-bottom:12px}
+:root body .ct2 #contact-form label:not(.consent){gap:5px;margin-block:0;line-height:1.35}
+:root body .ct2 #contact-form label:not(.consent)+label.consent{margin-top:14px}
+:root body .ct2 #contact-form small{margin:0;font-size:12px;line-height:1.4}
+:root body .ct2 .contact-form-card :is(input:not([type="checkbox"]):not([type="radio"]),select){min-height:44px}
+:root body .ct2 .contact-form-card textarea{min-height:92px}
+:root body .ct2 .contact-form-card label.consent{margin-bottom:8px;font-size:13px;line-height:1.5}
+:root body .ct2 .contact-form-card :is(button[type="submit"],.result-link){min-height:50px;margin-top:6px}
+:root body .ct2 #contact-form .form-note{margin:10px 0 0;font-size:12px}

@@ -388,33 +388,6 @@ html[data-theme="dark"] body.partners-page .sc-apply-intro > p:not(.partner-eyeb
   :root body.partners-page .sc-preview { position: sticky; top: 118px; }
 }
 
-/* ---------- WhatsApp flotante, como en la portada ---------- */
-.pm-wa {
-  position: fixed;
-  right: max(18px, env(safe-area-inset-right, 0px));
-  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1px solid rgba(225, 195, 139, .55);
-  border-radius: 50%;
-  background: rgba(11, 34, 48, .82);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .28);
-  color: #e1c38b;
-  transition: transform .2s var(--pm-ease), background .2s ease;
-}
-.pm-wa svg { width: 24px; height: 24px; }
-@media (max-width: 620px) {
-  .pm-wa { width: 42px; height: 42px; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .partners-page .xd-top { --xd-top-bottom: 68px; right: 12px; width: 42px; height: 42px; }
-}
-.pm-wa:active { transform: scale(.94); }
-@media (hover: hover) and (pointer: fine) {
-  .pm-wa:hover { background: #0f5a48; color: #fff; transform: translateY(-2px); }
-}
-
 /* ---------- Movimiento mientras la sección está en pantalla ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .pm-live .pp-net-line { animation: pm-flow 1.6s linear infinite; }

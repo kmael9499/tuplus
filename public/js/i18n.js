@@ -136,7 +136,6 @@
     observer.disconnect();
     try {process(records);} finally {observer.observe(document.documentElement, options);}
   });
-  const missingLocalizedImages = new Set();
   function applyLocale(locale) {
     wantedLocale = supported.includes(locale) ? locale : 'es';
     if (!window.TUPLUS_I18N_PACKS?.[wantedLocale]) { render(wantedLocale); return; }
@@ -151,21 +150,6 @@
     document.documentElement.lang = htmlLang[currentLocale];
     const og = document.querySelector('meta[property="og:locale"]'); if (og) og.content = ogLang[currentLocale];
     applyTree(document.documentElement);
-    // Los textos incrustados en fotografías requieren un archivo por idioma.
-    document.querySelectorAll('img[data-i18n-image]').forEach(image => {
-      const original = image.getAttribute('data-i18n-image');
-      let next = currentLocale === 'es' ? original : original.replace(/([^/]+)\.webp$/, `idiomas/${currentLocale}/$1.png`);
-      // Si la versión traducida no existe en el servidor, se conserva la imagen original.
-      if (missingLocalizedImages.has(next)) next = original;
-      if (!image.__i18nImageGuard) {
-        image.__i18nImageGuard = true;
-        image.addEventListener('error', () => {
-          const failed = image.getAttribute('src');
-          if (failed && failed !== original) { missingLocalizedImages.add(failed); image.setAttribute('src', original); }
-        });
-      }
-      if (image.getAttribute('src') !== next) image.setAttribute('src', next);
-    });
     const picker = document.getElementById('site-language');
     if (picker) {
       picker.value = currentLocale; picker.setAttribute('aria-label', labels[currentLocale]);

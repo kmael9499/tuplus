@@ -1,0 +1,67 @@
+/* Secciones sin cortes: los fondos de cada bloque se desvanecen arriba y abajo en vez de
+   terminar en una línea. Se carga desde SiteFooter.astro, en todas las páginas con pie. */
+
+/* Brillos de cada sección: ya no se cortan en el borde. */
+:root body main :is(.pr2, .ab2, .fq2, .ct2, .pp-section, .sl-fit, .sl-steps-section)::before {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 24%, #000 76%, transparent);
+}
+
+/* Inicio: la escena de proyectos usa el mismo fondo de la página. */
+:root body main section.tp-film { background: transparent; }
+
+/* Bloques teñidos (Nosotros, Preguntas) con entrada y salida suaves. */
+:root body main section:is(.about-section, .projects-section) {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .45) 180px, rgba(255, 255, 255, .45) calc(100% - 180px), transparent);
+}
+html[data-theme="dark"] body main section:is(.about-section, .projects-section) {
+  background: linear-gradient(180deg, transparent, rgba(12, 32, 45, .5) 180px, rgba(12, 32, 45, .5) calc(100% - 180px), transparent);
+}
+:root body main section.faq-section { border-block-color: transparent; }
+
+/* Tema oscuro. En el claro, las franjas azules de soluciones y cotizador son un contraste buscado. */
+
+/* Soluciones: la franja "en vivo" usa el mismo fondo azul y la misma cuadrícula de la portada
+   (css/fondo-premium.css), sin panel propio. */
+html[data-theme="dark"] body main section.sl-signature { background: transparent; }
+html[data-theme="dark"] body main section.sl-signature::before { display: none; }
+
+/* Cotizador: el bloque del formulario ya no queda encerrado entre dos rayas. */
+html[data-theme="dark"] body main .quote-layout {
+  border-color: transparent;
+  background: linear-gradient(180deg, transparent, rgba(18, 47, 65, .72) 140px, rgba(18, 47, 65, .72) calc(100% - 140px), transparent);
+  box-shadow: none;
+}
+html[data-theme="dark"] body main .quote-layout::before { display: none; }
+
+/* Entrada al pie sin escalón: arriba deja ver el fondo de la página y se oscurece poco a poco. */
+html[data-theme="dark"] body footer.site-footer.tuplus-footer {
+  background:
+    radial-gradient(60% 85% at 8% 30%, rgba(203, 177, 123, .1), transparent 65%),
+    radial-gradient(55% 80% at 92% 100%, rgba(203, 177, 123, .09), transparent 65%),
+    linear-gradient(180deg, transparent, #0b151e 150px);
+}
+
+/* Barra de avance de la escena de proyectos: sin riel, y desaparece al terminar. */
+:root body main .tp-film .tp-progress { background: transparent; }
+:root body main .tp-film .tp-progress span { opacity: clamp(0, calc((1 - var(--tp-progress, 0)) * 25), 1); }
+
+/* Red Partner y Socios Comerciales: la misma cuadrícula de la portada (otra hoja la ocultaba). */
+html[data-theme="dark"] body.partners-page::before {
+  content: "";
+  display: block !important;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: auto;
+  height: auto;
+  opacity: 1;
+  pointer-events: none;
+  background-color: transparent;
+  background-image: linear-gradient(rgba(225, 195, 139, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(225, 195, 139, .06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 75%);
+  transform: none;
+  animation: none;
+}
