@@ -174,14 +174,6 @@ html[data-theme="dark"] .partner-public .pp-territory-form .territory-availabili
   border-top: 1px solid color-mix(in srgb,var(--pp-line) 55%,transparent);
   background: transparent;
 }
-.partner-public .pp-territory-form .territory-demo {
-  margin: 0 !important;
-  color: var(--pp-gold) !important;
-  font-size: .61rem !important;
-  font-weight: 700;
-  letter-spacing: .11em !important;
-  text-transform: uppercase;
-}
 .partner-public .pp-territory-form .territory-selected-name {
   margin: 0 !important;
   color: var(--pp-ink);

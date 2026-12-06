@@ -134,11 +134,11 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
       checks++;
       for (const [country, city, state, enabled] of [
         ["PE", "  LÍMA  ", "open", true],
-        ["ES", "Madrid", "limited", true],
+        ["ES", "Madrid", "future", false],
         ["PT", "Lisboa", "future", false],
-        ["US", "Boston", "closed", false],
-        ["DE", "Berlin", "unavailable", false],
-        ["ES", "Madrid", "limited", true],
+        ["US", "Boston", "future", false],
+        ["DE", "Berlin", "future", false],
+        ["JP", "Tokio", "future", false],
         ["PE", "", "open", false],
       ]) {
         const countryInput = document.getElementById("pp-territory-country"),
@@ -175,7 +175,7 @@ const pause = () => new Promise((r) => setTimeout(r, 0));
         assert.equal(globeCalls.country, id);
         assert.equal(
           document.getElementById("pp-map-cta").hidden,
-          !["PE", "ES"].includes(id),
+          id !== "PE",
         );
         assert.equal(
           card.querySelector(".territory-card-status").textContent,
