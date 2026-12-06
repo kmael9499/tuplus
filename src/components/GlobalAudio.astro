@@ -28,6 +28,9 @@ const audioSrc = '../'.repeat(depth) + 'audio/tuplus-fondo.mp3?v=2';
   .tp-audio-panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#f3dfae;border:2px solid #b8913f;box-shadow:0 0 8px rgba(226,199,133,.4)}
   .tp-audio-panel input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#f3dfae;border:2px solid #b8913f}
   .tp-audio-panel output{min-width:3ch;text-align:center;font-variant-numeric:tabular-nums;color:#dcc89d}
+  .tp-audio.is-waiting .tp-audio-trigger{border-color:#ecd29b;animation:tp-audio-wait 1.8s ease-out infinite}
+  @keyframes tp-audio-wait{0%{box-shadow:0 0 0 0 rgba(236,210,155,.55)}70%,100%{box-shadow:0 0 0 14px rgba(236,210,155,0)}}
+  @media(prefers-reduced-motion:reduce){.tp-audio.is-waiting .tp-audio-trigger{animation:none;box-shadow:0 0 0 3px rgba(236,210,155,.45)}}
   .tp-audio-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   html:not([data-theme="dark"]) .tp-audio{color:#8a6422}
   html:not([data-theme="dark"]) .tp-audio-trigger,html:not([data-theme="dark"]) .tp-audio-panel{background:rgba(255,255,255,.94);border-color:rgba(158,116,46,.3);box-shadow:0 12px 28px rgba(18,44,61,.16)}
@@ -96,9 +99,17 @@ const audioSrc = '../'.repeat(depth) + 'audio/tuplus-fondo.mp3?v=2';
     document.addEventListener("keydown", event => { if (event.key === "Escape") closePanel(true); });
     window.addEventListener("scroll", () => closePanel(), { passive: true });
     renderVolume();
-    const storageKey = "tuplus-global-audio-time";
+    const storageKey = "tuplus-global-audio-time", playingKey = "tuplus-global-audio-on";
+    // Si venía sonando y el navegador bloquea el sonido al llegar (Safari, Firefox), el botón lo avisa.
+    let wasPlaying = false;
+    try { wasPlaying = sessionStorage.getItem(playingKey) === "1"; } catch (_) {}
+    const markWaiting = () => { if (wasPlaying && !muted && audio.paused) root.classList.add("is-waiting"); };
+    audio.addEventListener("play", () => root.classList.remove("is-waiting"));
     const savePosition = () => {
-      try { if (Number.isFinite(audio.currentTime)) sessionStorage.setItem(storageKey, String(audio.currentTime)); } catch (_) {}
+      try {
+        if (Number.isFinite(audio.currentTime)) sessionStorage.setItem(storageKey, String(audio.currentTime));
+        sessionStorage.setItem(playingKey, audio.paused || audio.muted ? "0" : "1");
+      } catch (_) {}
     };
     // En pantallas táctiles el navegador solo acepta el final del toque (pointerup, touchend, click);
     // pointerdown sirve con ratón. "scroll" no cuenta como interacción: solo arranca si ya hay permiso.
@@ -106,7 +117,7 @@ const audioSrc = '../'.repeat(depth) + 'audio/tuplus-fondo.mp3?v=2';
     const startOptions = { capture: true, passive: true };
     const startPlayback = () => audio.play().then(() => {
       startEvents.forEach(type => window.removeEventListener(type, startPlayback, startOptions));
-    }).catch(() => {});
+    }).catch(markWaiting);
     try {
       const savedTime = Number(sessionStorage.getItem(storageKey));
       if (Number.isFinite(savedTime) && savedTime > 0) {
