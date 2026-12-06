@@ -1,6 +1,6 @@
 # Fuentes fotográficas
 
-Las fotografías de `public/imagenes/fotos/` se descargaron de Unsplash y se guardaron localmente para que la web no dependa de enlaces externos.
+Las fotografías que estaban en `public/imagenes/fotos/` (esa carpeta ya no existe en el repositorio; las imágenes actuales están en `front/public/imagenes/`) se descargaron de Unsplash y se guardaron localmente para que la web no dependa de enlaces externos.
 
 | Archivo | Fotografía |
 | --- | --- |

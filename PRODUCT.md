@@ -20,18 +20,18 @@ Precio transparente: el cotizador muestra el costo paso a paso y en la moneda lo
 
 ## Capabilities and Constraints
 
-- Astro estático publicado en GitHub Pages; sin backend en producción (el PHP de `backend/` es opcional y no corre allí).
+- Astro estático publicado en GitHub Pages; sin backend en producción (el PHP de `back/` es opcional y no corre allí).
 - Cotizador: tipo de proyecto, alcance, funciones, diseño/soporte, contacto; 20 monedas, 27 países, cupón, IGV, resumen TXT y envío a WhatsApp.
 - Los precios son estimaciones editables, no tarifas cerradas.
 
 ## Brand Commitments
 
-- Nombre TUPLUS. Azul marino y dorado; colibrí de la marca (`public/colibri.png`) y logotipos en `public/imagenes/marca/`.
+- Nombre TUPLUS. Azul marino y dorado; colibrí de la marca (`front/public/colibri.svg`) y logotipos en `front/public/imagenes/marca/`.
 - Conservar los nombres de marca (TuPlus, WhatsApp) sin traducir.
 
 ## Evidence on Hand
 
-- Imágenes de las cinco soluciones en `public/imagenes/`.
+- Imágenes de las cinco soluciones en `front/public/imagenes/`.
 - No hay testimonios, clientes ni casos reales en el repositorio: no inventarlos.
 
 ## Product Principles
