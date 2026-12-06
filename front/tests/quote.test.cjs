@@ -73,7 +73,7 @@ for(const key of ['landing','website','catalog','ecommerce','webapp']){
  eq(run('quoteLines().reduce((s,l)=>s+l.pen,0)'),run('subtotal()'));
 }
 // El servidor recalcula el mismo total que ve el cliente, con cualquier adelanto.
-const server=require('node:path').resolve(__dirname,'..','backend/node/src/services/tarifario.js');
+const server=require('node:path').resolve(__dirname,'..','..','back','node','src','services','tarifario.js');
 const {calcularCotizacion}=require(server);
 for(const key of ['landing','website','catalog','ecommerce','webapp']){
  reset();run(`setProject('${key}');state.contentPro=true;state.features=new Set(['seo'])`);

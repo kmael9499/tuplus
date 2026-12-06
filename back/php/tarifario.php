@@ -1,6 +1,6 @@
 <?php
 /* Tarifario TUPLUS en el servidor (versión PHP).
-   Réplica de backend/node/src/services/tarifario.js y de public/js/cotizador.js (importes en SOLES, sin IGV).
+   Réplica de back/node/src/services/tarifario.js y de front/public/js/cotizador.js (importes en SOLES, sin IGV).
    El servidor recalcula el total y NUNCA confía en el que manda el navegador.
    Si cambias un precio en cotizador.js, cámbialo también aquí y en tarifario.js. */
 

@@ -1,5 +1,7 @@
 # Plan de remediación de seguridad — TUPLUS
 
+> Desde la reorganización del repositorio, las rutas del sitio llevan el prefijo `front/` (por ejemplo `front/public/js/vendor/`).
+>
 > **Versión 3 — 2026-11-20 (20:00).** Reescrita tras el commit `a57e041 "Mejoras"`
 > (18:58) y tras ejecutar la suite de tests.
 >
@@ -47,7 +49,9 @@ Verificado leyendo el código actual (`a57e041`) y, cuando aplica, producción:
   **fallar el build** si no coincide. Así queda automatizado y no se puede olvidar al
   actualizar.
 
-### 2.2 `quote.test.cjs` rompe la suite (Alta — bloquea la verificación)
+### 2.2 `quote.test.cjs` rompe la suite (resuelto)
+
+> **Actualización 05/12/2026:** `npm test` pasa completo, incluido `quote.test.cjs`. Lo que sigue queda como historial.
 
 ```
 AssertionError: 2340 !== 2790   (tests/quote.test.cjs:39)
@@ -110,7 +114,7 @@ porque el sitio no está serviendo.
 |---|---|---|
 | **P0** | Borrar registros de prueba 26+ y auditar importes | §2.5 |
 | **P0** | Verificar que el admin no usa `12345678` | §2.4 |
-| **P0** | Arreglar `quote.test.cjs` para desbloquear los 7 tests | §2.2 |
+| ✅ | Arreglar `quote.test.cjs` (resuelto, la suite pasa completa) | §2.2 |
 | **P1** | Cabeceras de seguridad en `frontend/nginx.conf` del ERP | §2.4 |
 | **P1** | Confirmar los cambios del ERP "sin subir" (10/hora, 55 pruebas) | §2.3 |
 | **P1** | Publicar GitHub Pages | §2.6 |

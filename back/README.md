@@ -1,7 +1,11 @@
-# Backend de TUPLUS
+# back/
+
+API antigua de TUPLUS. El sitio publicado ya no la usa; se conserva como referencia y no incluye las rutas de descuentos, cupones ni postulaciones del ERP.
+
+Desde la raíz: `npm run dev:back` (después de `npm run instalar`).
 
 ```
-backend/
+back/
 ├─ node/                    API en Node.js + Express (la nueva)
 │  ├─ src/
 │  │  ├─ server.js          Arranca el servidor y registra las rutas
@@ -13,24 +17,22 @@ backend/
 │  │     └─ campanas.js     Descuentos por campaña y por monto (aún sin ruta)
 │  ├─ .env.example          Modelo del archivo .env
 │  └─ package.json
-├─ php/                     Versión anterior en PHP (hosting con PHP)
-│  ├─ procesar_cotizacion.php
-│  └─ server-config.php
-└─ database/
-   └─ database.sql          Crea la base cotizador_db y la tabla cotizaciones
+└─ php/                     Versión anterior en PHP (hosting con PHP)
+   ├─ procesar_cotizacion.php
+   └─ server-config.php
 ```
 
-Las dos versiones usan la **misma base de datos** (`database/database.sql`).
+Las dos versiones usan la **misma base de datos**, cuyo esquema está en `db/esquema/` (ver `db/README.md`).
 
 ## Usar la API en Node (recomendado)
 
 1. Crea la base de datos en MySQL, una sola vez:
    ```bash
-   mysql -u root -p < backend/database/database.sql
+   mysql -u root -p < db/esquema/10_tablas_cotizaciones.sql
    ```
 2. Entra a la carpeta e instala:
    ```bash
-   cd backend/node
+   cd back/node
    npm install
    ```
 3. Copia `.env.example` como `.env` y pon tus datos de MySQL.
@@ -66,19 +68,19 @@ Ejemplo de envío:
 ## Acceso (auth)
 
 `server.js` registra `routes/auth.js` y `cookie-parser` (necesario para leer la cookie de sesión). Pasos:
-1. Crea las tablas con `database/auth.sql`.
+1. Crea las tablas con `db/esquema/20_tablas_acceso.sql`.
 2. Completa en `.env`: `AUTH_TOKEN_SECRET`, `CORS_ORIGINS` (la web que llama), `RESEND_API_KEY` y `AUTH_EMAIL_FROM` (correo de códigos).
 3. Crea la primera cuenta: `node src/scripts/create-auth-user.js`.
-4. En la web, `public/js/auth-config.js` debe apuntar a la URL de este servidor. La cookie es `SameSite=Strict`: la web y la API deben estar en el mismo sitio (por ejemplo `tuplus.com` y `api.tuplus.com`).
+4. En la web, la URL de este servidor se configura en `front/public/js/config.js`. La cookie es `SameSite=Strict`: la web y la API deben estar en el mismo sitio (por ejemplo `tuplus.com` y `api.tuplus.com`).
 
 ## Pendiente
 
-- El cotizador de la web todavía envía a `procesar_cotizacion.php` (y solo si `quoteBackendEnabled` es `true` en `public/js/config.js`). Para usar la API de Node hay que cambiar esa dirección por la de este servidor + `/api/cotizaciones`.
+- El cotizador de la web todavía envía a `procesar_cotizacion.php` (y solo si `quoteBackendEnabled` es `true` en `front/public/js/config.js`). Para usar la API de Node hay que cambiar esa dirección por la de este servidor + `/api/cotizaciones`.
 - `services/campanas.js` tiene los porcentajes y fechas escritos en el código. Para cambiarlos desde el panel administrativo, deberían leerse de una tabla de la base de datos.
 - GitHub Pages no ejecuta Node ni PHP: este backend necesita su propio hosting.
 
 ## Usar la versión en PHP (anterior)
 
-1. Crea la base con `database/database.sql`.
+1. Crea la base con `db/esquema/10_tablas_cotizaciones.sql`.
 2. Define `AZZIZ_DB_HOST`, `AZZIZ_DB_USER`, `AZZIZ_DB_PASS` y `AZZIZ_DB_NAME` en el hosting.
 3. Sube `procesar_cotizacion.php`, `tarifario.php`, `limite.php`, `validacion.php` y `server-config.php` junto a `cotizador.html` (no subas `prueba-tarifario.php`). Opcional: variable `PEN_POR_USD` para el tipo de cambio. Las solicitudes se consultan en el panel del ERP (con login). El antiguo `admin.php` se eliminó porque mostraba los datos de los clientes sin autenticación.

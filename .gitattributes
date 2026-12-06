@@ -1,0 +1,11 @@
+# Todo el texto se guarda con saltos de línea LF (evita diferencias falsas entre Windows y Linux)
+* text=auto eol=lf
+
+# Binarios: Git no los toca
+*.webp binary
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.woff2 binary
+*.docx binary
+*.pdf binary
