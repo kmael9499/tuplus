@@ -1,7 +1,7 @@
 /* TUPLUS cotizador: colibrí completo y con vida (capa aditiva).
    1) Lo deja completo y visible encima de la tarjeta de país/moneda.
    2) Acciones: saluda, sigue el cursor, reacciona, señala el precio, celebra al final y descansa.
-   Usa solo elementos que ya existen. No toca neon-trail.js ni brand-flight.js.
+   Usa solo elementos que ya existen. No toca brand-flight.js.
    Para desactivarla, quita los 2 enlaces de cotizador.html. */
 (() => {
   'use strict';
