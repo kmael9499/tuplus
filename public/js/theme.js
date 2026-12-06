@@ -58,3 +58,32 @@
   document.addEventListener('DOMContentLoaded', top);
   addEventListener('load', () => { top(); removeEventListener('scroll', top); });
 })();
+
+/* Al llegar desde otra página con un enlace #sección, ir directo a ella, sin recorrer la página.
+   El recorrido animado se cortaba a mitad: la escena de proyectos, que avanza sola, lo interrumpía. */
+(() => {
+  'use strict';
+  if (!(location.hash?.length > 1) || performance.getEntriesByType?.('navigation')[0]?.type !== 'navigate') return;
+  const root = document.documentElement;
+  const signals = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  let done = false;
+  const jump = () => {
+    if (done) return;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({block: 'start', behavior: 'instant'});
+  };
+  // Se devuelve el desplazamiento suave para los clics siguientes. Si la persona ya está moviendo
+  // la página, no se la vuelve a llevar a la sección.
+  const stop = () => {
+    done = true;
+    root.style.scrollBehavior = '';
+    signals.forEach(name => removeEventListener(name, stop, true));
+  };
+  root.style.scrollBehavior = 'auto';
+  signals.forEach(name => addEventListener(name, stop, {capture: true, passive: true}));
+  document.addEventListener('DOMContentLoaded', jump);
+  // Imágenes y fuentes cambian la altura hasta el final de la carga: se ajusta dos veces más.
+  addEventListener('load', () => {
+    setTimeout(jump, 0);
+    setTimeout(() => { jump(); stop(); }, 400);
+  });
+})();
