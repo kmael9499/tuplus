@@ -81,6 +81,7 @@
   if (solution === 'web') {
     const build = page.querySelector('[data-build]');
     const browser = build.querySelector('.sl-browser');
+    const screenshots = [...browser.querySelectorAll('.sl-site-screenshot')];
     const steps = [...build.querySelectorAll('.sl-build-steps li')];
     const tags = [...build.querySelectorAll('[data-tag]')];
     const label = build.querySelector('[data-build-label]');
@@ -89,6 +90,7 @@
     const set = next => {
       stage = next;
       browser.dataset.stage = String(next);
+      screenshots.forEach((image, index) => image.classList.toggle('is-current', index === (next === 4 ? 1 : 0)));
       mark(steps, next - 1, STEP);
       tags.forEach(tag => tag.classList.toggle('is-on', Number(tag.dataset.tag) === next));
       label.textContent = `0${next} · ${steps[next - 1].querySelector('strong').textContent}`;
